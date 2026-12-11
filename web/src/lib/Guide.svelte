@@ -65,7 +65,7 @@
   <nav class="guide" class:full class:overlay aria-label="Main" bind:this={nav}>
     {#snippet item(icon: IconName, label: string, link: string, on: boolean)}
       <a class="gitem" class:on href={link} data-nav aria-current={on ? 'page' : undefined} title={full ? undefined : label}>
-        <Icon name={icon} /><span>{label}</span>
+        <Icon name={icon} look={lib.settings.skin} /><span>{label}</span>
       </a>
     {/snippet}
     {#each main as m}{@render item(m.icon, m.label, m.link, m.on)}{/each}

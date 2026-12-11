@@ -97,7 +97,7 @@
       </div>
     {/if}
     {#if route.name === 'watch'}
-      <Watch onfullscreen={() => playerEl?.toggleFullscreen()} />
+      <Watch />
     {:else if route.name === 'home'}
       <Home />
     {:else if route.name === 'results'}

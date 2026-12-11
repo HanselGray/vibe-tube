@@ -9,7 +9,8 @@ The backend is one Go binary that uses only the standard library. The frontend i
 - Search with filters and suggestions, watch pages with related videos and read-only comments, channels, and playlists.
 - A local library: history, resume positions, subscriptions, playlists, Watch later, likes and a queue. The You page exports and imports it.
 - A miniplayer that keeps playing while you browse, and YouTube's keyboard shortcuts. Press `?` for the list.
-- Picture in picture in a window that stays on top. Press `p`. It needs a Chromium browser. Other browsers get a pop-up window.
+- Picture in picture in a window that stays on top. Press `p`. It needs a Chromium browser. Other browsers get a pop-up window. Closing it brings you back to the video's page.
+- The player's controls sit inside the video frame: seek, volume, subtitles, speed, theater mode and full screen.
 - Sound only mode. Press `a`. The video keeps playing and a cover hides the picture.
 - Three looks, chosen from the header: standard, Office worker, which makes the page look like a spreadsheet, and Antique map.
 - Generated SVG thumbnails. The app requests no images.
@@ -21,6 +22,8 @@ The player is the `www.youtube-nocookie.com` embed in an iframe, driven by `post
 Search results, watch pages, channels and playlists come from `youtubei.googleapis.com`. Suggestions come from `suggestqueries.google.com`.
 
 Adding `?mode=stream` to a URL plays a muxed mp4 through the server's `/stream` endpoint instead of the embed. This is a fallback. It bypasses the terms of YouTube's embedded player, so keep it to private testing.
+
+**Stream mode is still buggy.** It fails on many videos with "No muxed (video+audio) mp4 is available", and it plays at 360p when it works. Use the embed for normal viewing. Playing the separate video and audio tracks together is planned and not built yet.
 
 ## Run it
 
@@ -86,6 +89,8 @@ After changing a dependency, run `npm audit` and `npm audit signatures` in `web/
 - There is no trending feed. Home and the topic chips run searches.
 - Quality, captions and seeking inside the iframe belong to the embed.
 - Stream mode needs a muxed mp4. Many videos now offer only separate video and audio tracks, and the server reports that instead of playing them.
+- The player's own control bar replaces the embed's controls, so there is no quality picker and no subtitle language choice. The subtitles button toggles English.
+- The picture-in-picture window keeps the title strip the browser draws. Only stream mode gets a frameless window.
 - The frontend has no test runner. The Go tests cover the parsers, the caches and the feed.
 
 `legacy/` holds the first version, a Python server with a single-file page. It is there for reference.

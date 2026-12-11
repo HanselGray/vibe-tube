@@ -3,17 +3,14 @@
   import { api, Pager, fmtTime, type Entry, type WatchInfo } from './api.svelte';
   import { route, href } from './router.svelte';
   import { lib, set, isSubscribed, toggleSub, inList, toggleInList, toggleDislike, toSaved, toast, LIKED, pageTitle } from './store.svelte';
-  import { player, describe, chapters, chaptersFrom, seek, play, RATES, setRate, toggleTheater, toggleMini } from './player.svelte';
+  import { player, describe, chapters, chaptersFrom, seek, play } from './player.svelte';
   import { openDialog, openMenu, addToQueue } from './ui.svelte';
-  import { pip, toggleFloat } from './pip.svelte';
   import Entries from './Entries.svelte';
   import Avatar from './Avatar.svelte';
   import Icon from './Icon.svelte';
   import RichText from './RichText.svelte';
   import Comments from './Comments.svelte';
   import ListPanel from './ListPanel.svelte';
-
-  let { onfullscreen }: { onfullscreen: () => void } = $props();
 
   let info = $state<WatchInfo | null>(null);
   let error = $state('');
@@ -102,20 +99,6 @@
       <button class="btn" type="button" onclick={() => openDialog('save', saved())}><Icon name="save" size={19} /> Save</button>
       <button class="btn icon" type="button" aria-label="More actions" aria-haspopup="menu" onclick={moreMenu}><Icon name="more" size={19} /></button>
     </div>
-  </div>
-
-  <div class="ptools" role="group" aria-label="Player">
-    <label class="ptool"><Icon name="speed" size={18} /><span class="sr-only">Playback speed</span>
-      <select value={player.rate} onchange={(e) => setRate(+e.currentTarget.value)}>
-        {#each RATES as r}<option value={r}>{r === 1 ? 'Normal' : r + 'x'}</option>{/each}
-      </select>
-    </label>
-    <button class="ptool" class:on={lib.settings.loop} type="button" aria-pressed={lib.settings.loop} onclick={() => set('loop', !lib.settings.loop)}><Icon name="repeat" size={18} /> Loop</button>
-    <button class="ptool" class:on={lib.settings.theater} type="button" aria-pressed={lib.settings.theater} title="Theater mode (t)" onclick={toggleTheater}><Icon name="theater" size={18} /> Theater</button>
-    <button class="ptool" type="button" title="Miniplayer (i)" onclick={toggleMini}><Icon name="mini" size={18} /> Miniplayer</button>
-    <button class="ptool" class:on={!!pip.win} type="button" aria-pressed={!!pip.win} title="Picture in picture (p)" onclick={toggleFloat}><Icon name="pip" size={18} /> Picture in picture</button>
-    <button class="ptool" class:on={lib.settings.audio} type="button" aria-pressed={lib.settings.audio} title="Sound only (a)" onclick={() => set('audio', !lib.settings.audio)}><Icon name="music" size={18} /> Sound only</button>
-    <button class="ptool" type="button" title="Full screen (f)" onclick={onfullscreen}><Icon name="fullscreen" size={18} /> Full screen</button>
   </div>
 
   {#if error}

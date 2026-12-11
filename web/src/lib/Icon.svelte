@@ -63,13 +63,54 @@
     pip: '<rect x="3" y="4.500" width="18" height="15" rx="2"/><rect x="11" y="11" width="7.500" height="6" rx="1"/>',
     speed: '<path d="M4.500 17a8.500 8.500 0 1 1 15 0M12 13l4-4.500"/><circle cx="12" cy="13.500" r="1.300" fill="currentColor"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',
+    gear: '<circle cx="12" cy="12" r="8.400" stroke-width="2.600" stroke-dasharray="3.200 3.397" stroke-linecap="butt"/><circle cx="12" cy="12" r="6.200"/><circle cx="12" cy="12" r="2.400"/>',
     bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 20.500a2 2 0 0 0 4 0"/>'
   } as const;
   export type IconName = keyof typeof ICONS;
+
+  // Sidebar icons redrawn for each look. A name that is missing here falls back to ICONS.
+  const F = ' fill="currentColor" stroke="none"';
+  const LOOKS: Record<string, Partial<Record<IconName, string>>> = {
+    // Office worker: the sidebar of a findings tracker. Square corners, thin strokes.
+    office: {
+      home: '<rect x="3.5" y="3.5" width="7" height="9"/><rect x="13.5" y="3.5" width="7" height="5"/><rect x="13.5" y="11.5" width="7" height="9"/><rect x="3.5" y="15.5" width="7" height="5"/>',
+      subs: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+      user: '<rect x="3.5" y="5.5" width="17" height="14"/><path d="M9.5 5.5v-2h5v2M6 16.5a3 3 0 0 1 6 0M14.5 10.5H18M14.5 14H18"/><circle cx="9" cy="11" r="2"/>',
+      history: '<path d="M6 3.5h9L18.500 7v13.500H6zM15 3.5V7h3.500M9 11h6.500M9 14h6.500M9 17h4"/>',
+      list: '<path d="M5.500 18.500v-13a2 2 0 0 1 2-2h11v13h-11a2 2 0 0 0 0 4h11v-4M9.500 8H15M9.500 11h4"/>',
+      clock: '<path d="M6 21V3.500M6 4.500h12l-3 4 3 4H6"/>',
+      like: '<path d="M12 3 4.500 6v5.500c0 4.500 3 8 7.500 9.500 4.500-1.500 7.500-5 7.500-9.500V6zM8.500 12l2.500 2.500 4.500-5"/>',
+      flame: '<path d="M3.500 3.500v17h17M7 15.500l4-4 3 2.500 5.500-6.500M16 7.500h3.500V11"/>',
+      music: '<path d="M4.500 10v4M8.250 6.500v11M12 3.500v17M15.750 7.500v9M19.500 10v4"/>',
+      game: '<rect x="2.500" y="7" width="19" height="10.500"/><path d="M7.500 10.200v4M5.500 12.200h4M15.500 11.200h.010M18 13.200h.010"/>',
+      news: '<path d="M12 3.500 21.500 20h-19zM12 10v4.500M12 17.250h.010"/>',
+      trophy: '<path d="M3.500 20.500h17M5 20.500v-6h4.750M9.750 20.500v-11h4.500v11M14.250 12.500H19v8"/>',
+      learn: '<path d="M12 6.500c-2-1.500-5-2-8.500-2v14c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2v-14c-3.500 0-6.500.500-8.500 2zM12 6.500v14"/>',
+      live: '<path d="M2.500 12h4L9 6l4 12 2.500-6h6"/>'
+    },
+    // Antique map: chart symbols in a fine engraved line.
+    map: {
+      home: '<circle cx="12" cy="12" r="9"/><path d="m12 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><path d="M12 3l2 7h-4z"' + F + '/>',
+      subs: '<path d="M9.500 21l1-12h3l1 12M9.250 9h5.500M10.500 9V6.500L12 5l1.500 1.500V9M7 21h10M10 15h4M6.500 5 4 4M6.500 7.500h-3M17.500 5 20 4M17.500 7.500h3"/>',
+      user: '<path d="M3.500 16.500h17l-2.500 4H6zM12 16.500v-13M12 4.500l6 9.500h-6M12 7l-4.500 7H12"/>',
+      history: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 4.500 5.500 4.500 8.500s-4.500 3.500-4.500 8.500M16.500 3.500c0 5-4.500 5.500-4.500 8.500s4.500 3.500 4.500 8.500"/><path d="M9 20.500c.300-1.700 1.500-2.500 3-3 1.500.500 2.700 1.300 3 3z"' + F + '/>',
+      list: '<circle cx="5.500" cy="5.500" r="1.800"/><path d="M7.500 6.500c5 1-2.500 6.500 2 8.500s4.500.500 6 2" stroke-dasharray="2 2.300"/><path d="m16.500 16 4 4M20.500 16l-4 4"/>',
+      clock: '<circle cx="12" cy="13.500" r="7"/><path d="M12 6.500V4M10 3.500h4M12 10v3.500l2.500 1.500"/>',
+      like: '<path d="m12 3.500 2.600 5.600 6 .700-4.500 4.100 1.300 6-5.400-3.100-5.400 3.100 1.300-6-4.500-4.100 6-.700z"/>',
+      flame: '<path d="M3 8.500h11A2.500 2.500 0 1 0 11.500 6M3 12.500h15.500A2.500 2.500 0 1 1 16 15M3 16.500h8a2 2 0 1 1-2 2"/>',
+      music: '<path d="M8 20.500h8M12 20.500v-3M7 4c-2.500 4-1 10 5 13.500 6-3.500 7.500-9.500 5-13.500M7.500 7.500h9M10 7.500V16M12 7.500v10M14 7.500V16"/>',
+      game: '<rect x="4" y="4" width="16" height="16" rx="1.500"/><circle cx="8.500" cy="8.500" r="1.100"' + F + '/><circle cx="15.500" cy="8.500" r="1.100"' + F + '/><circle cx="12" cy="12" r="1.100"' + F + '/><circle cx="8.500" cy="15.500" r="1.100"' + F + '/><circle cx="15.500" cy="15.500" r="1.100"' + F + '/>',
+      news: '<path d="M3.500 6.500h17v11h-17zM3.500 6.500 12 13l8.500-6.500"/><circle cx="12" cy="14.500" r="1.600"' + F + '/>',
+      trophy: '<path d="M5 21V3.500M5 4.500l14 4.500-14 4.500"/>',
+      learn: '<circle cx="12" cy="10" r="6.500"/><path d="M5.500 10h13M12 3.500c-3 2-3 11 0 13M12 3.500c3 2 3 11 0 13M12 16.500v4M8 20.500h8"/>',
+      live: '<path d="M12 3c.500 2.500 3 3.500 3 6.500a3 3 0 0 1-6 0c0-1.300.600-2.200 1.300-2.800M7 12.500h10l-1.500 3h-7zM10 15.500 8 21M14 15.500l2 5.500"/>'
+    }
+  };
 </script>
 
 <script lang="ts">
-  let { name, size = 22 }: { name: IconName; size?: number } = $props();
+  // `look` picks a redrawn set for that look; only the sidebar passes it.
+  let { name, size = 22, look = '' }: { name: IconName; size?: number; look?: string } = $props();
 </script>
 
-<svg class="ic" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{@html ICONS[name]}</svg>
+<svg class="ic" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{@html LOOKS[look]?.[name] ?? ICONS[name]}</svg>

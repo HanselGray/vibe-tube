@@ -5,13 +5,13 @@
 
 import { mount, unmount } from 'svelte';
 import Player from './Player.svelte';
-import { player, flash } from './player.svelte';
+import { player, expand } from './player.svelte';
 import { toast } from './store.svelte';
 import { attachKeys } from './keys';
 
 export type FloatKind = 'pip' | 'popup';
 
-interface DocumentPiP { requestWindow(o?: { width?: number; height?: number }): Promise<Window> }
+interface DocumentPiP { requestWindow(o?: { width?: number; height?: number; disallowReturnToOpener?: boolean }): Promise<Window> }
 const dpip = (window as unknown as { documentPictureInPicture?: DocumentPiP }).documentPictureInPicture;
 export const pinSupported = !!dpip;
 
@@ -72,19 +72,21 @@ async function loaded(get: () => Window | null | undefined, outer: Window): Prom
 }
 
 export async function openFloat(kind: FloatKind = pinSupported ? 'pip' : 'popup') {
-  if (!player.id || switching) return;
-  const old = pip.win;
+  // One floating window at a time: a second request while one is open does nothing.
+  if (!player.id || switching || pip.win) return;
   switching = true;
   let w: Window | null = null, host: Window | null = null;
   try {
     // Both calls need the click or key press that got us here, so nothing awaits before them.
     if (kind === 'pip' && dpip) {
-      w = await dpip.requestWindow({ width: 480, height: 270 });
+      // The browser draws this window's title strip and no page can remove it. The option drops
+      // the strip's "back to tab" button, since the player has its own.
+      w = await dpip.requestWindow({ width: 480, height: 270, disallowReturnToOpener: true });
       const d = w.document;
       d.body.style.cssText = 'margin:0;background:#000;overflow:hidden';
       const f = d.createElement('iframe');
       f.title = 'Player';
-      f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      f.allow = 'autoplay; encrypted-media; fullscreen';
       f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
       f.src = location.origin + PAGE;
       d.body.append(f);
@@ -99,16 +101,13 @@ export async function openFloat(kind: FloatKind = pinSupported ? 'pip' : 'popup'
   }
   if (!w || !host || w.closed) {
     switching = false;
-    if (w && w !== old) w.close();
-    if (old?.closed) return void reset(); // the old window went away while the new one was opening
     if (w?.closed) return; // the user closed the new window before it was ready
-    const why = kind === 'pip' ? 'The browser refused to open a picture-in-picture window.' : 'The browser blocked the pop-up window.';
-    return void (old ? flash('Not allowed from this window') : toast(why));
+    w?.close();
+    return void toast(kind === 'pip' ? 'The browser refused to open a picture-in-picture window.' : 'The browser blocked the pop-up window.');
   }
   handoff();
   drop();
   stopKeys?.();
-  if (old && old !== w) old.close();
   pip.win = w;
   pip.kind = kind;
   inner = host;
@@ -129,6 +128,11 @@ function reset() {
   drop();
   pip.win = null;
   pip.kind = '';
+  // Coming back always lands on the video's own page, even if the page had it as a miniplayer.
+  if (player.id && !leaving) {
+    expand();
+    window.focus();
+  }
 }
 // A window can close without its pagehide reaching us (closed mid-switch, or before the
 // listener was attached). Without this the page would wait for it forever.
@@ -138,9 +142,21 @@ export function closeFloat() {
   if (pip.win?.closed) reset();
   else pip.win?.close();
 }
+// A <video> (stream mode) can use the browser's own picture in picture, which has no
+// frame at all. The embed cannot: its video lives in a cross-origin iframe.
+function ownVideo(): HTMLVideoElement | null {
+  const v = document.querySelector<HTMLVideoElement>('.phost video');
+  return v && document.pictureInPictureEnabled ? v : null;
+}
 export function toggleFloat() {
-  if (pip.win) closeFloat();
-  else void openFloat();
+  if (document.pictureInPictureElement) return void document.exitPictureInPicture();
+  if (pip.win) return closeFloat();
+  const v = ownVideo();
+  if (!v) return void openFloat();
+  v.addEventListener('leavepictureinpicture', () => player.id && expand(), { once: true });
+  v.requestPictureInPicture().catch(() => void openFloat());
 }
 // A floating window must not outlive the page that drives it.
-addEventListener('pagehide', closeFloat);
+let leaving = false;
+addEventListener('pagehide', () => ((leaving = true), closeFloat()));
+addEventListener('pageshow', () => (leaving = false));

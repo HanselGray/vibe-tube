@@ -4,7 +4,6 @@
   import { route, href } from './router.svelte';
   import { lib, toEntry, pageTitle } from './store.svelte';
   import Entries from './Entries.svelte';
-  import Logo from './Logo.svelte';
   import Icon from './Icon.svelte';
 
   // Without an account there is no personal feed to fetch, so "All" is built here:
@@ -22,6 +21,42 @@
     { id: 'films', label: 'Short films', q: 'animated short film', filter: 'video' },
     { id: 'recent', label: 'Recently uploaded', q: 'new', filter: 'video.today' }
   ];
+  // One quote a day from a list that ships with the page. Nothing is fetched.
+  const QUOTES: [string, string][] = [
+    ['The unexamined life is not worth living.', 'Socrates'],
+    ['I think, therefore I am.', 'René Descartes'],
+    ['Knowledge is power.', 'Francis Bacon'],
+    ['A journey of a thousand miles begins with a single step.', 'Laozi'],
+    ['Brevity is the soul of wit.', 'William Shakespeare'],
+    ['To thine own self be true.', 'William Shakespeare'],
+    ['Fortune favours the bold.', 'Virgil'],
+    ['Seize the day.', 'Horace'],
+    ['He who has begun is half done.', 'Horace'],
+    ['Know thyself.', 'Inscription at Delphi'],
+    ['Nothing in excess.', 'Inscription at Delphi'],
+    ['The die is cast.', 'Julius Caesar'],
+    ['If I have seen further, it is by standing on the shoulders of giants.', 'Isaac Newton'],
+    ['The pen is mightier than the sword.', 'Edward Bulwer-Lytton'],
+    ['A thing of beauty is a joy for ever.', 'John Keats'],
+    ['Hope is the thing with feathers.', 'Emily Dickinson'],
+    ['No man is an island.', 'John Donne'],
+    ['To err is human; to forgive, divine.', 'Alexander Pope'],
+    ['A little learning is a dangerous thing.', 'Alexander Pope'],
+    ['Time is money.', 'Benjamin Franklin'],
+    ['The only thing we have to fear is fear itself.', 'Franklin D. Roosevelt'],
+    ['Whereof one cannot speak, thereof one must be silent.', 'Ludwig Wittgenstein'],
+    ['The heart has its reasons, which reason does not know.', 'Blaise Pascal'],
+    ['He who has a why to live can bear almost any how.', 'Friedrich Nietzsche'],
+    ['It was the best of times, it was the worst of times.', 'Charles Dickens'],
+    ['The mass of men lead lives of quiet desperation.', 'Henry David Thoreau'],
+    ['I am the master of my fate, I am the captain of my soul.', 'W. E. Henley'],
+    ['Give me a place to stand, and I shall move the earth.', 'Archimedes'],
+    ['Everything flows.', 'Heraclitus'],
+    ['The child is father of the man.', 'William Wordsworth'],
+    ['Man is born free, and everywhere he is in chains.', 'Jean-Jacques Rousseau']
+  ];
+  const now = new Date();
+  const quote = QUOTES[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % QUOTES.length];
   const STARTERS = ['science documentary', 'music video', 'animated short film', 'technology explained', 'nature 4k'];
 
   const pager = new Pager<Entry>((t) => api.searchMore(t));
@@ -79,14 +114,10 @@
     <a class="chip" class:on={c.id === chip.id} href={href.home(c.id)} data-nav aria-current={c.id === chip.id ? 'page' : undefined}>{c.label}</a>
   {/each}
 </nav>
-{#if chip.id || lib.history.length}<h1 class="sr-only">{chip.id ? chip.label : 'Home'}</h1>{/if}
+<h1 class="sr-only">{chip.id ? chip.label : 'Home'}</h1>
 
-{#if !chip.id && !lib.history.length}
-  <section class="hero">
-    <Logo size={64} cls="hero-mark" />
-    <h1>Watch anything, <span class="grad">right here</span>.</h1>
-    <p>Search for a video, a channel or a playlist, or paste a link. Press <kbd>?</kbd> for keyboard shortcuts.</p>
-  </section>
+{#if !chip.id}
+  <figure class="qotd" title="Quote of the day"><blockquote>{quote[0]}</blockquote><figcaption>{quote[1]}</figcaption></figure>
 {/if}
 
 {#if !chip.id && unfinished.length}

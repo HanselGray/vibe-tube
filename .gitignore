@@ -2,7 +2,8 @@ web/node_modules/
 web/dist/
 *.log
 
-# Agent instructions and tooling stay local.
+# Agent instructions, tooling and working notes stay local.
 CLAUDE.md
+NOTES.md
 .claude/
 __pycache__/
