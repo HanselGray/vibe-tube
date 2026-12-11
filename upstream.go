@@ -1,0 +1,174 @@
+package main
+
+// Outbound HTTP: the only code that talks to the network.
+//
+// HARD CONSTRAINT: the server never contacts a *.youtube.com (or youtube-nocookie.com)
+// host. Every outbound URL, including each redirect hop, goes through checkHost.
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+)
+
+const browserUA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+// UpstreamError is an outbound failure whose message is safe to log and show.
+type UpstreamError struct {
+	Msg    string
+	Status int // HTTP status, 0 for network-level failures
+}
+
+func (e *UpstreamError) Error() string { return e.Msg }
+
+func upstreamf(status int, format string, a ...any) *UpstreamError {
+	return &UpstreamError{Msg: fmt.Sprintf(format, a...), Status: status}
+}
+
+func statusOf(err error) int {
+	var ue *UpstreamError
+	if errors.As(err, &ue) {
+		return ue.Status
+	}
+	return 0
+}
+
+var bannedHosts = []string{"youtube.com", "youtube-nocookie.com"}
+
+func checkHost(raw string) error {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return upstreamf(0, "bad url")
+	}
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	for _, b := range bannedHosts {
+		if host == b || strings.HasSuffix(host, "."+b) {
+			return upstreamf(0, "refusing to contact %s (youtube.com hosts are off limits)", host)
+		}
+	}
+	return nil
+}
+
+var httpClient = &http.Client{
+	Transport: &http.Transport{
+		Proxy:                 http.ProxyFromEnvironment,
+		DialContext:           (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+		ForceAttemptHTTP2:     true,
+		MaxIdleConnsPerHost:   16,
+		IdleConnTimeout:       5 * time.Minute,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ResponseHeaderTimeout: 30 * time.Second,
+	},
+	// A redirect must not be a way around the host guard.
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return errors.New("too many redirects")
+		}
+		return checkHost(req.URL.String())
+	},
+}
+
+// openURL performs a request and returns the response for any status; the caller
+// closes the body. Only network-level failures are returned as errors.
+func openURL(ctx context.Context, method, rawURL string, headers map[string]string, body []byte) (*http.Response, error) {
+	if err := checkHost(rawURL); err != nil {
+		return nil, err
+	}
+	var rd io.Reader
+	if body != nil {
+		rd = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, rawURL, rd)
+	if err != nil {
+		return nil, upstreamf(0, "bad request: %v", err)
+	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		var ue *UpstreamError
+		if errors.As(err, &ue) {
+			return nil, ue
+		}
+		if errors.Is(err, context.DeadlineExceeded) {
+			return nil, upstreamf(0, "timed out")
+		}
+		if errors.Is(err, context.Canceled) {
+			return nil, upstreamf(0, "canceled")
+		}
+		return nil, upstreamf(0, "network error: %s", scrub(err.Error(), rawURL))
+	}
+	return resp, nil
+}
+
+// scrub keeps full URLs (which may carry API keys or signatures) out of messages.
+func scrub(msg, rawURL string) string {
+	msg = strings.ReplaceAll(msg, rawURL, "<url>")
+	if u, err := url.Parse(rawURL); err == nil && u.RawQuery != "" {
+		msg = strings.ReplaceAll(msg, u.RawQuery, "<query>")
+	}
+	return msg
+}
+
+// fetchJSON GETs (or POSTs payload as JSON) and returns the raw JSON body.
+func fetchJSON(ctx context.Context, rawURL string, payload any, headers map[string]string, timeout time.Duration) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	h := map[string]string{"Accept": "application/json"}
+	for k, v := range headers {
+		h[k] = v
+	}
+	method := http.MethodGet
+	var body []byte
+	if payload != nil {
+		b, err := json.Marshal(payload)
+		if err != nil {
+			return nil, upstreamf(0, "encode: %v", err)
+		}
+		body, method = b, http.MethodPost
+		h["Content-Type"] = "application/json"
+	}
+	resp, err := openURL(ctx, method, rawURL, h, body)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	if err != nil {
+		return nil, upstreamf(0, "read failed: %v", err)
+	}
+	if resp.StatusCode >= 400 {
+		// Surface Google's own error message (e.g. quota exceeded) when there is one.
+		var e struct {
+			Error struct {
+				Message string `json:"message"`
+			} `json:"error"`
+		}
+		if json.Unmarshal(raw, &e) == nil && e.Error.Message != "" {
+			return nil, upstreamf(resp.StatusCode, "HTTP %d: %s", resp.StatusCode, truncate(e.Error.Message, 160))
+		}
+		return nil, upstreamf(resp.StatusCode, "HTTP %d", resp.StatusCode)
+	}
+	if !json.Valid(raw) {
+		// Dead Piped instances often answer 200 with a plain-text notice.
+		return nil, upstreamf(0, "non-JSON response (%q)", truncate(strings.TrimSpace(string(raw)), 60))
+	}
+	return raw, nil
+}
+
+func truncate(s string, n int) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return string(r[:n])
+}

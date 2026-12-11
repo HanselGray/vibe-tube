@@ -1,0 +1,21 @@
+# Run the locally built image (scripts/build.sh) at http://localhost:8000.
+services:
+  localtube:
+    image: localtube:latest
+    pull_policy: never          # built locally by scripts/build.sh; never fetched
+    # Default docker0 bridge (172.17/16): some VPN clients route other 172.x subnets,
+    # including Compose's own project networks, into its tunnel, so the port mapping breaks.
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:8000:8000"   # localhost only
+    environment:
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      PIPED_API: ${PIPED_API:-}
+      STREAM_RELAY: ${STREAM_RELAY:-}
+      STREAM_RELAY_TOKEN: ${STREAM_RELAY_TOKEN:-}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 256m
+    restart: unless-stopped

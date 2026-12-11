@@ -1,0 +1,8 @@
+web/node_modules/
+web/dist/
+*.log
+
+# Agent instructions and tooling stay local.
+CLAUDE.md
+.claude/
+__pycache__/

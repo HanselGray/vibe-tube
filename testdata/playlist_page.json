@@ -1,0 +1,199 @@
+{
+ "playlistVideoListRenderer": {
+  "contents": [
+   {
+    "lockupViewModel": {
+     "contentImage": {
+      "thumbnailViewModel": {
+       "overlays": [
+        {
+         "thumbnailBottomOverlayViewModel": {
+          "badges": [
+           {
+            "thumbnailBadgeViewModel": {
+             "text": "5:19",
+             "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+             "animatedText": "Now playing",
+             "rendererContext": {}
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "metadata": {
+      "lockupMetadataViewModel": {
+       "title": {
+        "content": "Coding Adventure: Hydraulic Erosion"
+       },
+       "metadata": {
+        "contentMetadataViewModel": {
+         "metadataRows": [
+          {
+           "metadataParts": [
+            {
+             "text": {
+              "content": "Sebastian Lague",
+              "commandRuns": [
+               {
+                "startIndex": 0,
+                "length": 15,
+                "onTap": {
+                 "innertubeCommand": {
+                  "browseEndpoint": {
+                   "browseId": "UCmtyQOKKmrMVaKuRXz02jbQ",
+                   "canonicalBaseUrl": "/@SebastianLague"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "metadataParts": [
+            {
+             "text": {
+              "content": "993K views"
+             }
+            },
+            {
+             "text": {
+              "content": "7 years ago"
+             },
+             "accessibilityLabel": "7 years ago"
+            }
+           ]
+          }
+         ],
+         "delimiter": " • "
+        }
+       }
+      }
+     },
+     "contentId": "eaXk97ujbPQ",
+     "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+     "rendererContext": {
+      "commandContext": {
+       "onTap": {
+        "innertubeCommand": {
+         "watchEndpoint": {
+          "videoId": "eaXk97ujbPQ",
+          "playlistId": "PLFt_AvWsXl0ehjAfLFsp1PGaatzAwo0uK",
+          "index": 0
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "lockupViewModel": {
+     "contentImage": {
+      "thumbnailViewModel": {
+       "overlays": [
+        {
+         "thumbnailBottomOverlayViewModel": {
+          "badges": [
+           {
+            "thumbnailBadgeViewModel": {
+             "text": "5:25",
+             "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+             "animatedText": "Now playing",
+             "rendererContext": {}
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "metadata": {
+      "lockupMetadataViewModel": {
+       "title": {
+        "content": "Coding Adventure: Compute Shaders"
+       },
+       "metadata": {
+        "contentMetadataViewModel": {
+         "metadataRows": [
+          {
+           "metadataParts": [
+            {
+             "text": {
+              "content": "Sebastian Lague",
+              "commandRuns": [
+               {
+                "startIndex": 0,
+                "length": 15,
+                "onTap": {
+                 "innertubeCommand": {
+                  "browseEndpoint": {
+                   "browseId": "UCmtyQOKKmrMVaKuRXz02jbQ",
+                   "canonicalBaseUrl": "/@SebastianLague"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "metadataParts": [
+            {
+             "text": {
+              "content": "866K views"
+             }
+            },
+            {
+             "text": {
+              "content": "7 years ago"
+             },
+             "accessibilityLabel": "7 years ago"
+            }
+           ]
+          }
+         ],
+         "delimiter": " • "
+        }
+       }
+      }
+     },
+     "contentId": "9RHGLZLUuwc",
+     "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+     "rendererContext": {
+      "commandContext": {
+       "onTap": {
+        "innertubeCommand": {
+         "watchEndpoint": {
+          "videoId": "9RHGLZLUuwc",
+          "playlistId": "PLFt_AvWsXl0ehjAfLFsp1PGaatzAwo0uK",
+          "index": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "continuationItemViewModel": {
+     "continuationCommand": {
+      "innertubeCommand": {
+       "continuationCommand": {
+        "token": "4qmFsgJbEiRWTFBMRnRfQXZXc1hsMGVoakFmTEZzcDFQR2FhdHpBd28wdUsaDGtnRURDTGNMNEFzQpoCJFZMUExGdF9BdldzWGwwZWhqQWZMRnNwMVBHYWF0ekF3bzB1Sw%3D%3D"
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,161 @@
+{
+ "richGridRenderer": {
+  "contents": [
+   {
+    "richItemRenderer": {
+     "content": {
+      "lockupViewModel": {
+       "contentImage": {
+        "thumbnailViewModel": {
+         "overlays": [
+          {
+           "thumbnailBottomOverlayViewModel": {
+            "badges": [
+             {
+              "thumbnailBadgeViewModel": {
+               "text": "28:01",
+               "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+               "animatedText": "Now playing",
+               "rendererContext": {}
+              }
+             }
+            ]
+           }
+          },
+          {
+           "animatedThumbnailOverlayViewModel": {}
+          }
+         ]
+        }
+       },
+       "metadata": {
+        "lockupMetadataViewModel": {
+         "title": {
+          "content": "What's New in Blender 5.3! Official Overview"
+         },
+         "metadata": {
+          "contentMetadataViewModel": {
+           "metadataRows": [
+            {
+             "metadataParts": [
+              {
+               "text": {
+                "content": "354K views"
+               }
+              },
+              {
+               "text": {
+                "content": "1 month ago"
+               },
+               "accessibilityLabel": "1 month ago"
+              }
+             ]
+            }
+           ],
+           "delimiter": " • "
+          }
+         }
+        }
+       },
+       "contentId": "pvUy69I_Xuk",
+       "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+       "rendererContext": {
+        "commandContext": {
+         "onTap": {
+          "innertubeCommand": {
+           "watchEndpoint": {
+            "videoId": "pvUy69I_Xuk"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "richItemRenderer": {
+     "content": {
+      "lockupViewModel": {
+       "contentImage": {
+        "thumbnailViewModel": {
+         "overlays": [
+          {
+           "thumbnailBottomOverlayViewModel": {
+            "badges": [
+             {
+              "thumbnailBadgeViewModel": {
+               "text": "4:40",
+               "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+               "animatedText": "Now playing",
+               "rendererContext": {}
+              }
+             }
+            ]
+           }
+          },
+          {
+           "animatedThumbnailOverlayViewModel": {}
+          }
+         ]
+        }
+       },
+       "metadata": {
+        "lockupMetadataViewModel": {
+         "title": {
+          "content": "Making of: The Blender Open Movies Exhibition"
+         },
+         "metadata": {
+          "contentMetadataViewModel": {
+           "metadataRows": [
+            {
+             "metadataParts": [
+              {
+               "text": {
+                "content": "20K views"
+               }
+              },
+              {
+               "text": {
+                "content": "1 month ago"
+               },
+               "accessibilityLabel": "1 month ago"
+              }
+             ]
+            }
+           ],
+           "delimiter": " • "
+          }
+         }
+        }
+       },
+       "contentId": "mHrHLqQj7Ts",
+       "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+       "rendererContext": {
+        "commandContext": {
+         "onTap": {
+          "innertubeCommand": {
+           "watchEndpoint": {
+            "videoId": "mHrHLqQj7Ts"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "continuationItemRenderer": {
+     "continuationEndpoint": {
+      "continuationCommand": {
+       "token": "4qmFsgJgEhhVQ1NNT1FlQkoyUkFudUZ1bmduUU94TGcaRDhnWXJHaW1hQVNZS0pEWmlNV013T1dWaUxUQXdNREF0TWpWaVppMDVPVFEzTFRVNE1qUXlPV05sTTJZeFl3JTNEJTNE"
+      }
+     }
+    }
+   }
+  ]
+ }
+}

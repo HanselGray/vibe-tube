@@ -1,0 +1,473 @@
+{
+ "contents": {
+  "twoColumnSearchResultsRenderer": {
+   "primaryContents": {
+    "sectionListRenderer": {
+     "contents": [
+      {
+       "itemSectionRenderer": {
+        "contents": [
+         {
+          "videoRenderer": {
+           "videoId": "WhWc3b3KhnY",
+           "title": {
+            "runs": [
+             {
+              "text": "Spring - Blender Open Movie"
+             }
+            ]
+           },
+           "longBylineText": {
+            "runs": [
+             {
+              "text": "Blender Studio",
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "UCz75RVbH8q2jdBJ4SnwuZZQ",
+                "canonicalBaseUrl": "/@BlenderStudio"
+               }
+              }
+             }
+            ]
+           },
+           "publishedTimeText": {
+            "simpleText": "7 years ago"
+           },
+           "lengthText": {
+            "simpleText": "7:45"
+           },
+           "viewCountText": {
+            "simpleText": "11,045,159 views"
+           },
+           "navigationEndpoint": {
+            "watchEndpoint": {
+             "videoId": "WhWc3b3KhnY"
+            }
+           },
+           "badges": [
+            {
+             "metadataBadgeRenderer": {
+              "style": "BADGE_STYLE_TYPE_SIMPLE",
+              "label": "CC",
+              "accessibilityData": {
+               "label": "Closed captions"
+              }
+             }
+            }
+           ],
+           "ownerBadges": [
+            {
+             "metadataBadgeRenderer": {
+              "icon": {
+               "iconType": "CHECK_CIRCLE_THICK"
+              },
+              "style": "BADGE_STYLE_TYPE_VERIFIED",
+              "tooltip": "Verified",
+              "accessibilityData": {
+               "label": "Verified"
+              }
+             }
+            }
+           ],
+           "ownerText": {
+            "runs": [
+             {
+              "text": "Blender Studio",
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "UCz75RVbH8q2jdBJ4SnwuZZQ",
+                "canonicalBaseUrl": "/@BlenderStudio"
+               }
+              }
+             }
+            ]
+           },
+           "shortBylineText": {
+            "runs": [
+             {
+              "text": "Blender Studio",
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "UCz75RVbH8q2jdBJ4SnwuZZQ",
+                "canonicalBaseUrl": "/@BlenderStudio"
+               }
+              }
+             }
+            ]
+           },
+           "shortViewCountText": {
+            "simpleText": "11M views"
+           },
+           "channelThumbnailSupportedRenderers": {
+            "channelThumbnailWithLinkRenderer": {
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "UCz75RVbH8q2jdBJ4SnwuZZQ",
+               "canonicalBaseUrl": "/@BlenderStudio"
+              }
+             }
+            }
+           },
+           "thumbnailOverlays": [
+            {
+             "thumbnailOverlayTimeStatusRenderer": {
+              "text": {
+               "simpleText": "7:45"
+              },
+              "style": "DEFAULT"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "lockupViewModel": {
+           "contentImage": {
+            "collectionThumbnailViewModel": {
+             "primaryThumbnail": {
+              "thumbnailViewModel": {
+               "overlays": [
+                {
+                 "thumbnailOverlayBadgeViewModel": {
+                  "thumbnailBadges": [
+                   {
+                    "thumbnailBadgeViewModel": {
+                     "icon": {},
+                     "text": "17 videos",
+                     "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+                     "backgroundColor": {
+                      "lightTheme": 727859,
+                      "darkTheme": 727859
+                     }
+                    }
+                   }
+                  ],
+                  "position": "THUMBNAIL_OVERLAY_BADGE_POSITION_BOTTOM_END"
+                 }
+                },
+                {
+                 "thumbnailHoverOverlayViewModel": {
+                  "icon": {},
+                  "text": {
+                   "content": "Play all"
+                  },
+                  "style": "THUMBNAIL_HOVER_OVERLAY_STYLE_COVER"
+                 }
+                }
+               ],
+               "backgroundColor": {
+                "lightTheme": 1323097,
+                "darkTheme": 1323097
+               }
+              }
+             },
+             "stackColor": {
+              "lightTheme": 7044761,
+              "darkTheme": 7766675
+             }
+            }
+           },
+           "metadata": {
+            "lockupMetadataViewModel": {
+             "title": {
+              "content": "Official Blender Open Movies"
+             },
+             "metadata": {
+              "contentMetadataViewModel": {
+               "metadataRows": [
+                {
+                 "metadataParts": [
+                  {
+                   "text": {
+                    "content": "Blender",
+                    "commandRuns": [
+                     {
+                      "startIndex": 0,
+                      "length": 7,
+                      "onTap": {
+                       "innertubeCommand": {
+                        "browseEndpoint": {
+                         "browseId": "UCSMOQeBJ2RAnuFungnQOxLg",
+                         "canonicalBaseUrl": "/@BlenderOfficial"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   },
+                   "icon": {
+                    "name": "CHECK_CIRCLE_FILLED",
+                    "height": 14,
+                    "width": 14,
+                    "accessibilityLabel": "Verified"
+                   }
+                  },
+                  {
+                   "text": {
+                    "content": "Playlist",
+                    "commandRuns": [
+                     {
+                      "startIndex": 0,
+                      "length": 8,
+                      "onTap": {
+                       "innertubeCommand": {
+                        "browseEndpoint": {
+                         "browseId": "UCSMOQeBJ2RAnuFungnQOxLg",
+                         "canonicalBaseUrl": "/@BlenderOfficial"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "lockupContentMetadataRowExtension": {
+                  "contentType": "METADATA_ROW_CONTENT_TYPE_BYLINE"
+                 }
+                },
+                {
+                 "isSpacerRow": true
+                },
+                {
+                 "metadataParts": [
+                  {
+                   "text": {
+                    "content": "SINGULARITY - Painterly Space Adventure · 6:31",
+                    "commandRuns": [
+                     {
+                      "startIndex": 0,
+                      "length": 47,
+                      "onTap": {
+                       "innertubeCommand": {
+                        "watchEndpoint": {
+                         "videoId": "l5OZu-IrXpw",
+                         "playlistId": "PL6B3937A5D230E335"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                },
+                {
+                 "metadataParts": [
+                  {
+                   "text": {
+                    "content": "WING IT! - Blender Open Movie · 3:58",
+                    "commandRuns": [
+                     {
+                      "startIndex": 0,
+                      "length": 37,
+                      "onTap": {
+                       "innertubeCommand": {
+                        "watchEndpoint": {
+                         "videoId": "u9lj-c29dxI",
+                         "playlistId": "PL6B3937A5D230E335"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                },
+                {
+                 "metadataParts": [
+                  {
+                   "text": {
+                    "content": "View full playlist",
+                    "commandRuns": [
+                     {
+                      "startIndex": 0,
+                      "length": 18,
+                      "onTap": {
+                       "innertubeCommand": {
+                        "browseEndpoint": {
+                         "browseId": "VLPL6B3937A5D230E335"
+                        }
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                },
+                {
+                 "metadataParts": [
+                  {
+                   "text": {
+                    "content": "Watch all the films made by Blender!"
+                   },
+                   "maxLines": 2
+                  }
+                 ],
+                 "lockupContentMetadataRowExtension": {
+                  "contentType": "METADATA_ROW_CONTENT_TYPE_DESCRIPTION"
+                 }
+                }
+               ],
+               "delimiter": " • "
+              }
+             }
+            }
+           },
+           "contentId": "PL6B3937A5D230E335",
+           "contentType": "LOCKUP_CONTENT_TYPE_PLAYLIST",
+           "itemPlayback": {},
+           "rendererContext": {
+            "commandContext": {
+             "onTap": {
+              "innertubeCommand": {
+               "watchEndpoint": {
+                "videoId": "l5OZu-IrXpw",
+                "playlistId": "PL6B3937A5D230E335"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         {
+          "reelShelfRenderer": {
+           "items": [
+            {
+             "shortsLockupViewModel": {
+              "entityId": "shorts-shelf-item-ItbjEGWs5rM",
+              "accessibilityText": "Spring - Blender Open Movie · Highlight 3, 4 views, 2 days ago - play Short",
+              "onTap": {
+               "innertubeCommand": {
+                "reelWatchEndpoint": {
+                 "videoId": "ItbjEGWs5rM"
+                }
+               }
+              },
+              "badge": {
+               "badgeViewModel": {
+                "badgeText": "New",
+                "badgeStyle": "BADGE_OVERLAY_WHITE",
+                "accessibilityLabel": "New"
+               }
+              },
+              "indexInCollection": 0,
+              "menuOnTapA11yLabel": "More actions",
+              "overlayMetadata": {
+               "primaryText": {
+                "content": "Spring - Blender Open Movie · Highlight 3"
+               },
+               "secondRow": {
+                "metadataParts": [
+                 {
+                  "text": {
+                   "content": "4 views · 2d ago"
+                  }
+                 }
+                ]
+               }
+              },
+              "thumbnailViewModel": {
+               "thumbnailViewModel": {}
+              },
+              "titleTruncationStyle": "SHORTS_LOCKUP_TITLE_TRUNCATION_STYLE_UNKNOWN"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "channelRenderer": {
+           "channelId": "UCSMOQeBJ2RAnuFungnQOxLg",
+           "title": {
+            "simpleText": "Blender"
+           },
+           "navigationEndpoint": {
+            "browseEndpoint": {
+             "browseId": "UCSMOQeBJ2RAnuFungnQOxLg",
+             "canonicalBaseUrl": "/@BlenderOfficial"
+            }
+           },
+           "descriptionSnippet": {
+            "runs": [
+             {
+              "text": "Official YouTube channel for "
+             },
+             {
+              "text": "Blender",
+              "bold": true
+             },
+             {
+              "text": ", the Free and Open Source 3D Creation Suite. The Freedom to Create."
+             }
+            ]
+           },
+           "shortBylineText": {
+            "runs": [
+             {
+              "text": "Blender",
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "UCSMOQeBJ2RAnuFungnQOxLg",
+                "canonicalBaseUrl": "/@BlenderOfficial"
+               }
+              }
+             }
+            ]
+           },
+           "videoCountText": {
+            "simpleText": "1.26M subscribers"
+           },
+           "ownerBadges": [
+            {
+             "metadataBadgeRenderer": {
+              "icon": {
+               "iconType": "CHECK_CIRCLE_THICK"
+              },
+              "style": "BADGE_STYLE_TYPE_VERIFIED",
+              "tooltip": "Verified",
+              "accessibilityData": {
+               "label": "Verified"
+              }
+             }
+            }
+           ],
+           "subscriberCountText": {
+            "simpleText": "@BlenderOfficial"
+           },
+           "longBylineText": {
+            "runs": [
+             {
+              "text": "Blender",
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "UCSMOQeBJ2RAnuFungnQOxLg",
+                "canonicalBaseUrl": "/@BlenderOfficial"
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "continuationItemRenderer": {
+        "continuationEndpoint": {
+         "continuationCommand": {
+          "token": "EoMEEhJibGVuZGVyIG9wZW4gbW92aWUa7ANTQlNDQVJKUVREWkNNemt6TjBFMVJESXpNRVV6TXpXQ0FR"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

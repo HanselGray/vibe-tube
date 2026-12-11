@@ -1,0 +1,272 @@
+{
+ "secondaryResults": {
+  "results": [
+   {
+    "lockupViewModel": {
+     "contentImage": {
+      "thumbnailViewModel": {
+       "overlays": [
+        {
+         "thumbnailBottomOverlayViewModel": {
+          "badges": [
+           {
+            "thumbnailBadgeViewModel": {
+             "text": "11:46",
+             "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+             "animatedText": "Now playing",
+             "rendererContext": {}
+            }
+           }
+          ]
+         }
+        },
+        {
+         "animatedThumbnailOverlayViewModel": {}
+        }
+       ]
+      }
+     },
+     "metadata": {
+      "lockupMetadataViewModel": {
+       "title": {
+        "content": "SNOW BEAR - A Hand-Drawn Animated Short Film (4K) by Aaron Blaise"
+       },
+       "metadata": {
+        "contentMetadataViewModel": {
+         "metadataRows": [
+          {
+           "metadataParts": [
+            {
+             "text": {
+              "content": "The Art of Aaron Blaise",
+              "attachmentRuns": [
+               {
+                "startIndex": 23,
+                "length": 0,
+                "element": {
+                 "type": {
+                  "imageType": {
+                   "image": {
+                    "sources": [
+                     {
+                      "clientResource": {
+                       "imageName": "CHECK_CIRCLE_FILLED"
+                      },
+                      "width": 14,
+                      "height": 14
+                     }
+                    ]
+                   }
+                  }
+                 }
+                },
+                "alignment": "ALIGNMENT_VERTICAL_CENTER"
+               }
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "metadataParts": [
+            {
+             "text": {
+              "content": "12M"
+             },
+             "accessibilityLabel": "12 million views",
+             "leadingIcon": {
+              "name": "PLAY_ARROW_OUTLINED",
+              "height": 12,
+              "width": 12,
+              "marginEndToken": {
+               "spacing": 2
+              }
+             }
+            },
+            {
+             "text": {
+              "content": "1y ago"
+             },
+             "accessibilityLabel": "1 year ago"
+            }
+           ]
+          },
+          {
+           "badges": [
+            {
+             "badgeViewModel": {
+              "badgeText": "Fundraiser",
+              "badgeStyle": "BADGE_COMMERCE"
+             }
+            }
+           ]
+          }
+         ],
+         "delimiter": " "
+        }
+       }
+      }
+     },
+     "contentId": "xOXolSQcEb4",
+     "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+     "rendererContext": {
+      "commandContext": {
+       "onTap": {
+        "innertubeCommand": {
+         "watchEndpoint": {
+          "videoId": "xOXolSQcEb4"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "lockupViewModel": {
+     "contentImage": {
+      "thumbnailViewModel": {
+       "overlays": [
+        {
+         "thumbnailBottomOverlayViewModel": {
+          "badges": [
+           {
+            "thumbnailBadgeViewModel": {
+             "text": "24:29",
+             "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+             "animatedText": "Now playing",
+             "rendererContext": {}
+            }
+           }
+          ]
+         }
+        },
+        {
+         "animatedThumbnailOverlayViewModel": {}
+        }
+       ]
+      }
+     },
+     "metadata": {
+      "lockupMetadataViewModel": {
+       "title": {
+        "content": "[S14] Doraemon - Episode 683: The Nobi Family's Dream Hot Spring Getaway | Dubbe"
+       },
+       "metadata": {
+        "contentMetadataViewModel": {
+         "metadataRows": [
+          {
+           "metadataParts": [
+            {
+             "text": {
+              "content": "POPS Kids"
+             }
+            }
+           ]
+          },
+          {
+           "metadataParts": [
+            {
+             "text": {
+              "content": "2.4M"
+             },
+             "accessibilityLabel": "2.4 million views",
+             "leadingIcon": {
+              "name": "PLAY_ARROW_OUTLINED",
+              "height": 12,
+              "width": 12,
+              "marginEndToken": {
+               "spacing": 2
+              }
+             }
+            },
+            {
+             "text": {
+              "content": "6d ago"
+             },
+             "accessibilityLabel": "6 days ago"
+            }
+           ]
+          },
+          {
+           "badges": [
+            {
+             "badgeViewModel": {
+              "badgeText": "New",
+              "badgeStyle": "BADGE_DEFAULT"
+             }
+            }
+           ]
+          }
+         ],
+         "delimiter": " "
+        }
+       }
+      }
+     },
+     "contentId": "skm3ON3T-mE",
+     "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+     "rendererContext": {
+      "commandContext": {
+       "onTap": {
+        "innertubeCommand": {
+         "watchEndpoint": {
+          "videoId": "skm3ON3T-mE"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "reelShelfRenderer": {
+     "items": [
+      {
+       "shortsLockupViewModel": {
+        "entityId": "shorts-shelf-item-3jOPks7goKk",
+        "accessibilityText": "Can You 3D Print Morph? 👨🏻‍💻🟠 | Morph #shorts, 2.1 million views - play Short",
+        "onTap": {
+         "innertubeCommand": {
+          "reelWatchEndpoint": {
+           "videoId": "3jOPks7goKk"
+          }
+         }
+        },
+        "indexInCollection": 0,
+        "menuOnTapA11yLabel": "More actions",
+        "overlayMetadata": {
+         "primaryText": {
+          "content": "Can You 3D Print Morph? 👨🏻‍💻🟠 | Morph #shorts"
+         },
+         "secondRow": {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "2.1M views"
+            }
+           }
+          ]
+         }
+        },
+        "thumbnailViewModel": {
+         "thumbnailViewModel": {}
+        },
+        "titleTruncationStyle": "SHORTS_LOCKUP_TITLE_TRUNCATION_STYLE_UNKNOWN"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "continuationItemRenderer": {
+     "continuationEndpoint": {
+      "continuationCommand": {
+       "token": "CBQSDRILYXF6LUtFLWJwS1EYACqXC01nc0lwYnJ6ay1iLTlzekNBZHJPaS1zTW5RZ0ttZ2dLQV9JLUFBb093ajRMQ0xxOHItaVk1OFhwa0FFS0RzSS1Dd2pLMkt1ZXBLSFBsWVlCQ2c3Q1Bnc0l1UG5kMzZ6M3hjT0RBUW9Od2o0S0NMcmpoUGZHenBla013b093ajRMQ0xDZTVhRHZ3dDdzakFFS0RzSS1Dd2pyMTRqbXNJWDEzLUVCQ2c3Q1Bnc0l6cUhocXV1UGxKR21BUW9Pd2o0TENJbVNfNkNrclpULW93RUtEY0ktQ2dqMzNmNkhtTS01NWk4S0RzSS1Dd2lMOGNETHNxcThqSmdCQ2c3Q1Bnc0l4YUM2bDRuS3pwZjdBUW9Od2o0S0NLN1M4SnlJM1BDOUt3b093ajRMQ0lHWnM3TGJxTVBRclFFS0FfSS1BQW9Pd2o0TENMNmo4S0RTa3ZyeXhBRUtBX0ktQUFvT3dqNExDT0gwei02TjUtMmtzZ0VLQV9JLUFBb093ajRMQ0pUQnpPUGR1TV9Pb0FFS0FfSS1BQW9Pd2o0TENNT3JwYnJVLXJYLXF3RUtBX0ktQUFvT3dqNExDTGVNa3FmMDNNYUw3d0VLQV9JLUFBb093ajRMQ0tMZ3BxYUxqNlNTbWdFS0FfSS1BQW9Pd2o0TENKN1h4dHVZeUpyZnB3RUtBX0ktQUFvT3dqNExDT3lrOWZyR3dLSE8yQUVLQV9JLUFBb053ajRLQ0t5OHdlNjg1S0tfSVFvRDhqNEFDZzdDUGdzSWdwZW8yYTNVamFLM0FRb0Q4ajRBQ2c3Q1Bnc0k3NGFUaV8tS2otNlFBUW9EOGo0QUNnN0NQZ3NJcWNHQzk2enk0NW5lQVFvT3dqNExDTWVqaEt6WnFyT2ZnZ0VLRHNJLUN3ak41YkhlbnN1enBlWUJDZzdDUGdzSTY4U0Y2WWllbEkycEFRb053ajRLQ016UTc3bngyOVgyTXdvTndqNEtDTFhidXB5TWt0SE1LZ29Od2o0S0NNbkUtZWZEdjlUYk93b053ajRLQ05IUW5vN2Q0cVdFWEFvRDhqNEFDZzdDUGdzSS1LcU83X3pRek1lMkFRb0Q4ajRBQ2czQ1Bnb0lpTkxRemZXbDdxbDFDZ1B5UGdBS0RzSS1Dd2ozc2FhanBkSGJrcklCQ2dQeVBnQUtEc0ktQ3dqMjJwT2Q4ZHJoMGFFQkNnUHlQZ0FLRGNJLUNnajNuX0R4N3FUUjEzUUtBX0ktQUFvT3dqNExDSXFEcVkyems5Nnp5UUVLQV9JLUFBb093ajRMQ01lenI4T2FqZnVVaEFFS0FfSS1BQW9Pd2o0TENPZS1nS1gwMS11QnJ3RUtBX0ktQUFvT3dqNExDS1c2ODVQbV92Yk13Z0VTRmdBT0VCSVVGaGdhSEI0Z0lpUXRMekV6TlRjNU96MGFCQWdBRUFFYUJBZ0FFQUlhQkFnQUVBTWFCQWdBRUFRYUJBZ0FFQVVhQkFnQUVBWWFCQWdBRUFjYUJBZ0FFQWdhQkFnQUVBa2FCQWdBRUFvYUJBZ0FFQXNhQkFnQUVBd2FCQWdBRUEwYUJBZ09FQThhQkFnUUVCRWFCQWdTRUJNYUJBZ1VFQlVhQkFnV0VCY2FCQWdZRUJrYUJBZ2FFQnNhQkFnY0VCMGFCQWdlRUI4YUJBZ2dFQ0VhQkFnaUVDTWFCQWdrRUNVYUJBZ2tFQ1lhQkFna0VDY2FCQWdrRUNnYUJBZ2tFQ2thQkFna0VDb2FCQWdrRUNzYUJBZ2tFQ3dhQkFndEVDNGFCQWd2RURBYUJBZ3hFRElhQkFnekVEUWFCQWcxRURZYUJBZzNFRGdhQkFnNUVEb2FCQWc3RUR3YUJBZzlFRDRxRmdBT0VCSVVGaGdhSEI0Z0lpUXRMekV6TlRjNU96MGoPd2F0Y2gtbmV4dC1mZWVk"
+      }
+     }
+    }
+   }
+  ]
+ }
+}
