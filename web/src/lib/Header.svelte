@@ -122,9 +122,9 @@
 
 <header class="top">
   <button class="ibtn" type="button" onclick={toggleGuide} aria-label="Menu" aria-expanded={ui.overlay ? ui.drawer : lib.settings.guide}><Icon name="menu" /></button>
-  <a class="logo" href={href.home()} data-nav aria-label="LocalTube home">
+  <a class="logo" href={href.home()} data-nav aria-label="VibeTube home">
     <Logo size={32} />
-    {#if lib.settings.skin === 'office'}<span class="wb">{WORKBOOK}</span><span class="tlp" title="Traffic Light Protocol: limited disclosure">TLP:AMBER</span>{:else}<span>Local<b>Tube</b></span>{/if}
+    {#if lib.settings.skin === 'office'}<span class="wb">{WORKBOOK}</span><span class="tlp" title="Traffic Light Protocol: limited disclosure">TLP:AMBER</span>{:else}<span>Vibe<b>Tube</b></span>{/if}
   </a>
 
   <form class="search" role="search" onsubmit={(e) => (e.preventDefault(), go(text))}>

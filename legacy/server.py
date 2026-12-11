@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LocalTube: a localhost YouTube-style test server (stdlib only).
+"""VibeTube: a localhost YouTube-style test server (stdlib only).
 
 Serves index.html, a small JSON API (search / meta / resolve) and a /stream/<id>
 relay so the browser only ever talks to localhost. With STREAM_RELAY set, the
@@ -656,7 +656,7 @@ DISCONNECTS = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "LocalTube"
+    server_version = "VibeTube"
 
     def log_message(self, fmt, *args):
         warn(f"{self.command} {self.path.split('?')[0][:60]} -> {args[1] if len(args) > 1 else '-'}")
@@ -797,7 +797,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _open_via_relay(self, base, video_id):
         """Ask the relay for /stream/<id> (optional token). Errors pass through."""
-        headers = {"User-Agent": "LocalTube", "Accept": "*/*"}
+        headers = {"User-Agent": "VibeTube", "Accept": "*/*"}
         if self.headers.get("Range"):
             headers["Range"] = self.headers["Range"]
         token = stream_relay_token()
@@ -885,7 +885,7 @@ def main():
     except (ValueError, UpstreamError) as e:
         sys.exit(f"Bad STREAM_RELAY: {e}")
     srv = Server(("127.0.0.1", port), Handler)
-    print(f"LocalTube running at http://localhost:{port}", flush=True)
+    print(f"VibeTube running at http://localhost:{port}", flush=True)
     if relay:
         print(f"Streaming video via relay {relay}" + (" (token set)" if stream_relay_token() else ""), flush=True)
     try:

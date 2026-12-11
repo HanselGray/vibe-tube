@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""LocalTube relay: a plain reverse proxy for video bytes (stdlib only).
+"""VibeTube relay: a plain reverse proxy for video bytes (stdlib only).
 
-Run this on a host that can reach *.googlevideo.com. The LocalTube server (STREAM_RELAY=http://<this host>:8800) then fetches
+Run this on a host that can reach *.googlevideo.com. The VibeTube server (STREAM_RELAY=http://<this host>:8800) then fetches
 GET /stream/<id> from here instead of from googlevideo.com directly.
 
 Endpoints
-  GET  /healthcheck        -> {"ok": true, "service": "localtube-relay"}  (never needs a token)
+  GET  /healthcheck        -> {"ok": true, "service": "vibetube-relay"}  (never needs a token)
   GET  /api/resolve?id=ID  -> JSON {id,title,author,duration,source,url,mimeType,quality,expires}
   GET/HEAD /stream/ID      -> muxed mp4 relayed from googlevideo, with Range support
 
@@ -81,7 +81,7 @@ PIPED_TIMEOUT = 6
 PIPED_TOTAL_BUDGET = 25
 INSTANCE_LIST_TTL = 3600
 CHUNK = 64 * 1024
-SERVICE_NAME = "localtube-relay"
+SERVICE_NAME = "vibetube-relay"
 
 
 def warn(msg):
@@ -459,7 +459,7 @@ def relay_token():
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "LocalTubeRelay"
+    server_version = "VibeTubeRelay"
 
     def log_message(self, fmt, *args):
         # Path only (no query string), never headers: the token cannot end up in logs.
@@ -615,7 +615,7 @@ def main():
     host = os.environ.get("RELAY_HOST", "0.0.0.0")
     port = int(os.environ.get("RELAY_PORT", "8800"))
     srv = Server((host, port), Handler)
-    print(f"LocalTube relay on http://{host}:{port}" + (" (token required)" if relay_token() else " (no token: open relay)"), flush=True)
+    print(f"VibeTube relay on http://{host}:{port}" + (" (token required)" if relay_token() else " (no token: open relay)"), flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

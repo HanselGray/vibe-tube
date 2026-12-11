@@ -90,7 +90,7 @@
       <h2>Explore</h2>
       {#each explore as x}{@render item(x.icon, x.label, href.home(x.chip), route.name === 'home' && route.chip === x.chip)}{/each}
       <hr />
-      <p class="ghint">LocalTube keeps your history, subscriptions and playlists in this browser only.</p>
+      <p class="ghint">VibeTube keeps your history, subscriptions and playlists in this browser only.</p>
     {:else}
       {#each you.slice(0, 2) as m}{@render item(m.icon, m.label, m.link, m.on)}{/each}
     {/if}

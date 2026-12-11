@@ -1,4 +1,4 @@
-# LocalTube: Svelte SPA + Go backend in one static binary, on Chainguard hardened images.
+# VibeTube: Svelte SPA + Go backend in one static binary, on Chainguard hardened images.
 # Sources are public: base images from cgr.dev (Chainguard's registry), npm packages
 # from registry.npmjs.org. Nothing here needs credentials. Build with scripts/build.sh.
 #
@@ -36,13 +36,13 @@ COPY go.mod ./
 COPY *.go ./
 COPY --from=web /app/web/dist ./web/dist
 RUN go vet ./... \
- && CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o /out/localtube .
+ && CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o /out/vibetube .
 
 # ---- 3. runtime: static, distroless, non-root ---------------------------------
 FROM ${RUNTIME_IMAGE}
-COPY --from=build /out/localtube /usr/bin/localtube
+COPY --from=build /out/vibetube /usr/bin/vibetube
 ENV HOST=0.0.0.0 PORT=8000
 EXPOSE 8000
 USER 65532:65532
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 CMD ["/usr/bin/localtube", "healthcheck"]
-ENTRYPOINT ["/usr/bin/localtube"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 CMD ["/usr/bin/vibetube", "healthcheck"]
+ENTRYPOINT ["/usr/bin/vibetube"]

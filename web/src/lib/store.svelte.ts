@@ -207,7 +207,7 @@ export function set<K extends keyof Data['settings']>(k: K, v: Data['settings'][
 }
 
 export function exportData(): string {
-  return JSON.stringify({ app: 'LocalTube', version: 2, exported: new Date().toISOString(), ...$state.snapshot(lib) }, null, 2);
+  return JSON.stringify({ app: 'VibeTube', version: 2, exported: new Date().toISOString(), ...$state.snapshot(lib) }, null, 2);
 }
 /** Replaces the library with a backup made by exportData. Returns an error message or ''. */
 export function importData(text: string): string {
@@ -217,7 +217,8 @@ export function importData(text: string): string {
   } catch {
     return 'That file is not valid JSON.';
   }
-  if (d?.app !== 'LocalTube') return 'That file is not a LocalTube backup.';
+  // Backups made under the app's first name still import.
+  if (d?.app !== 'VibeTube' && d?.app !== 'LocalTube') return 'That file is not a VibeTube backup.';
   const okVideo = (v: unknown): v is Saved => !!v && typeof (v as Saved).id === 'string' && /^[A-Za-z0-9_-]{11}$/.test((v as Saved).id);
   const str = (s: unknown, n = 200) => (typeof s === 'string' ? s.slice(0, n) : '');
   const isStr = (x: unknown): x is string => typeof x === 'string';
@@ -262,7 +263,7 @@ export function setSkin(skin: Skin) {
 /** The browser-tab title. In office mode every page is the same workbook. */
 /** Thumbnail markup for an id: a quiet pattern, or a chart in office mode, a small map in map mode. */
 export const art = (id: string, title = '') => thumbArt(id, title, lib.settings.skin === 'office' ? 'chart' : lib.settings.skin === 'map' ? 'map' : 'art');
-export const pageTitle = (t = '') => (lib.settings.skin === 'office' ? WORKBOOK : t ? `${t} - LocalTube` : 'LocalTube');
+export const pageTitle = (t = '') => (lib.settings.skin === 'office' ? WORKBOOK : t ? `${t} - VibeTube` : 'VibeTube');
 
 // ---------------------------------------------------------------- toasts
 

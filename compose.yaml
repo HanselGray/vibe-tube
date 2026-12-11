@@ -1,7 +1,7 @@
 # Run the locally built image (scripts/build.sh) at http://localhost:8000.
 services:
-  localtube:
-    image: localtube:latest
+  vibetube:
+    image: vibetube:latest
     pull_policy: never          # built locally by scripts/build.sh; never fetched
     # Default docker0 bridge (172.17/16): some VPN clients route other 172.x subnets,
     # including Compose's own project networks, into its tunnel, so the port mapping breaks.

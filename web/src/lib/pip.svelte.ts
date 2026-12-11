@@ -38,7 +38,7 @@ function dress(w: Window) {
     if (v == null) d.documentElement.removeAttribute(a);
     else d.documentElement.setAttribute(a, v);
   }
-  const title = player.video?.title || 'LocalTube';
+  const title = player.video?.title || 'VibeTube';
   d.title = title;
   if (pip.win && pip.win !== w) pip.win.document.title = title;
   if (d.head.querySelector('[data-lt]')) return;
@@ -91,7 +91,7 @@ export async function openFloat(kind: FloatKind = pinSupported ? 'pip' : 'popup'
       host = await loaded(() => f.contentWindow, w);
     } else {
       // A fresh name each time: reusing a window could hand back its old document mid-navigation.
-      const opened = (w = window.open(location.origin + PAGE, 'localtube-player-' + Date.now(), 'popup,width=480,height=300'));
+      const opened = (w = window.open(location.origin + PAGE, 'vibetube-player-' + Date.now(), 'popup,width=480,height=300'));
       host = opened && (await loaded(() => opened, opened));
     }
   } catch {

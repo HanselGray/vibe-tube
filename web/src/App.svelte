@@ -109,7 +109,7 @@
     {:else if route.name === 'feed'}
       <Feed />
     {:else}
-      <div class="msg"><h3>Page not found</h3><p>That address does not match anything in LocalTube.</p><a class="btn primary" href="/" data-nav>Go home</a></div>
+      <div class="msg"><h3>Page not found</h3><p>That address does not match anything in VibeTube.</p><a class="btn primary" href="/" data-nav>Go home</a></div>
     {/if}
   </main>
 </div>

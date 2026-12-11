@@ -1,4 +1,4 @@
-// LocalTube: a small YouTube-style test app. Go backend (stdlib only) serving a
+// VibeTube: a small YouTube-style test app. Go backend (stdlib only) serving a
 // Svelte SPA that is embedded into the binary at build time.
 //
 // HARD CONSTRAINT: this process never contacts any *.youtube.com host (see upstream.go).
@@ -102,7 +102,7 @@ func main() {
 		_ = srv.Shutdown(shutdownCtx)
 	}()
 
-	log.Printf("LocalTube running at http://%s", displayAddr(host, cfg.addr))
+	log.Printf("VibeTube running at http://%s", displayAddr(host, cfg.addr))
 	if cfg.relayBase != "" {
 		tok := ""
 		if cfg.relayToken != "" {
@@ -440,7 +440,7 @@ func looksLikeHTML(body io.Reader) bool {
 
 // openViaRelay asks relay.py for /stream/<id> (optional token).
 func openViaRelay(r *http.Request, id string) (*http.Response, error) {
-	hdr := map[string]string{"User-Agent": "LocalTube", "Accept": "*/*"}
+	hdr := map[string]string{"User-Agent": "VibeTube", "Accept": "*/*"}
 	if rg := r.Header.Get("Range"); rg != "" {
 		hdr["Range"] = rg
 	}

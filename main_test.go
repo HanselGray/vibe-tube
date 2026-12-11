@@ -168,7 +168,7 @@ func TestWriteErrorSaysNothingWhenTheClientWentAway(t *testing.T) {
 // ---------------------------------------------------------------- envOr, displayAddr
 
 func TestEnvOr(t *testing.T) {
-	const key = "LOCALTUBE_TEST_ENVOR"
+	const key = "VIBETUBE_TEST_ENVOR"
 	tests := []struct {
 		name  string
 		value string

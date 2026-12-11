@@ -1,6 +1,6 @@
-# LocalTube
+# VibeTube
 
-LocalTube is a YouTube-style app that runs on your own machine. You search for a video and play it. It has no accounts, and it keeps your history, subscriptions and playlists in the browser's `localStorage`.
+VibeTube is a YouTube-style app that runs on your own machine. You search for a video and play it. It has no accounts, and it keeps your history, subscriptions and playlists in the browser's `localStorage`.
 
 The backend is one Go binary that uses only the standard library. The frontend is Svelte 5, built by Vite and embedded into that binary. The container image is about 15 MB.
 
@@ -72,7 +72,7 @@ The server reads these environment variables. All are optional.
 | `STREAM_RELAY` | Base URL of a `relay.py` instance. With it set, `/stream` fetches video bytes from the relay. |
 | `STREAM_RELAY_TOKEN` | Shared secret the relay expects in `X-Relay-Token`. |
 
-`relay.py` is a standalone Python server with no dependencies. Run it on a host that can reach `*.googlevideo.com` when the machine running LocalTube cannot. It reads `RELAY_HOST`, `RELAY_PORT`, `RELAY_TOKEN` and `PIPED_API`.
+`relay.py` is a standalone Python server with no dependencies. Run it on a host that can reach `*.googlevideo.com` when the machine running VibeTube cannot. It reads `RELAY_HOST`, `RELAY_PORT`, `RELAY_TOKEN` and `PIPED_API`.
 
 ## Dependencies
 

@@ -55,14 +55,14 @@
   function download() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([exportData()], { type: 'application/json' }));
-    a.download = `localtube-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `vibetube-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
   async function restore() {
     const f = file?.files?.[0];
     if (!f) return;
-    if (f.size > 5_000_000) return toast('That file is too large to be a LocalTube backup.');
+    if (f.size > 5_000_000) return toast('That file is too large to be a VibeTube backup.');
     const err = importData(await f.text());
     toast(err || 'Library restored from the backup.');
     if (file) file.value = '';
