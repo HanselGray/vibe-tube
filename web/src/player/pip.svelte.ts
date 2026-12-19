@@ -41,10 +41,14 @@ function dress(w: Window) {
   const title = player.video?.title || 'VibeTube';
   d.title = title;
   if (pip.win && pip.win !== w) pip.win.document.title = title;
-  if (d.head.querySelector('[data-lt]')) return;
+  d.documentElement.dataset.fx = root.dataset.fx || 'on';
+  // Copy the page's stylesheets once each. A look switched on later adds one more.
+  const have = new Set([...d.head.querySelectorAll<HTMLElement>('[data-lt]')].map((n) => n.dataset.lt));
   for (const n of document.head.querySelectorAll<HTMLElement>('link[rel="stylesheet"], style')) {
+    const key = n.getAttribute('href') || 'inline:' + (n.textContent || '').length;
+    if (have.has(key)) continue;
     const c = d.importNode(n, true) as HTMLElement;
-    c.dataset.lt = '';
+    c.dataset.lt = key;
     d.head.append(c);
   }
 }
@@ -136,7 +140,15 @@ function reset() {
 }
 // A window can close without its pagehide reaching us (closed mid-switch, or before the
 // listener was attached). Without this the page would wait for it forever.
-setInterval(() => pip.win?.closed && !switching && reset(), 1000);
+// It runs only while a floating window is open.
+let watcher: ReturnType<typeof setInterval> | undefined;
+$effect.root(() => {
+  $effect(() => {
+    if (!pip.win) return;
+    watcher = setInterval(() => pip.win?.closed && !switching && reset(), 1000);
+    return () => clearInterval(watcher);
+  });
+});
 
 export function closeFloat() {
   if (pip.win?.closed) reset();

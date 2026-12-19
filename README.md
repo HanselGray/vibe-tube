@@ -12,7 +12,7 @@ The backend is one Go binary that uses only the standard library. The frontend i
 - Picture in picture in a window that stays on top. Press `p`. It needs a Chromium browser. Other browsers get a pop-up window. Closing it brings you back to the video's page.
 - The player's controls sit inside the video frame: seek, volume, subtitles, speed, theater mode and full screen.
 - Sound only mode. Press `a`. The video keeps playing and a cover hides the picture.
-- Three looks, chosen from the header: standard, Office worker, which makes the page look like a spreadsheet, and Antique map.
+- Five looks, chosen from the header: standard, Office worker (the page looks like a spreadsheet), Antique map, Christmas and Terminal. A look's stylesheet is downloaded only when the look is on.
 - Generated SVG thumbnails. The app requests no images.
 
 ## How playback works

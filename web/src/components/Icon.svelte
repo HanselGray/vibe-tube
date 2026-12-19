@@ -54,6 +54,8 @@
     trophy: '<path d="M7.500 4h9v5a4.500 4.500 0 0 1-9 0zM7.500 6H4.500a3 3 0 0 0 3 3.800M16.500 6h3a3 3 0 0 1-3 3.800M12 13.500v4M8.500 21h7M9.500 17.500h5"/>',
     learn: '<path d="M2.500 9.500 12 5l9.500 4.500L12 14zM6.500 11.500v4.300c2 2 9 2 11 0v-4.300"/>',
     server: '<rect x="3.500" y="4" width="17" height="6.500" rx="1.500"/><rect x="3.500" y="13.500" width="17" height="6.500" rx="1.500"/><path d="M7 7.250h.010M7 16.750h.010"/>',
+    tree: '<path d="M12 3 7.5 9h2.300L6 14h3l-3.500 4.500h13L15 14h3l-3.800-5h2.300zM12 18.500V21"/>',
+    prompt: '<rect x="3" y="4.500" width="18" height="15" rx="1.500"/><path d="m7 9.500 3 2.500-3 2.500M12.500 14.500H17"/>',
     sparkle: '<path d="m12 3 2 6.500 6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2z"/>',
     download: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>',
     upload: '<path d="M12 16V5M7.500 9 12 4.500 16.500 9M5 20h14"/>',
@@ -105,6 +107,38 @@
       trophy: '<path d="M5 21V3.500M5 4.500l14 4.500-14 4.500"/>',
       learn: '<circle cx="12" cy="10" r="6.500"/><path d="M5.500 10h13M12 3.500c-3 2-3 11 0 13M12 3.500c3 2 3 11 0 13M12 16.500v4M8 20.500h8"/>',
       live: '<path d="M12 3c.500 2.500 3 3.500 3 6.500a3 3 0 0 1-6 0c0-1.300.600-2.200 1.300-2.800M7 12.500h10l-1.500 3h-7zM10 15.500 8 21M14 15.500l2 5.500"/>'
+    },
+    // Christmas: things from the season, drawn in the same line as the standard set.
+    xmas: {
+      home: '<path d="M3 12 12 4.500 21 12M5.500 10.500V20h13v-9.500M10 20v-5h4v5M15.500 6.800V4h2.500v5"/>',
+      subs: '<rect x="3.500" y="9" width="17" height="4"/><path d="M5 13v7.500h14V13M12 9v11.500M12 9c-1.500-4-6-4-5-1.500.600 1.500 3 1.500 5 1.500zm0 0c1.500-4 6-4 5-1.500-.600 1.500-3 1.500-5 1.500z"/>',
+      history: '<circle cx="12" cy="10.500" r="7.500"/><path d="M5.500 20.500h13M7.500 17.500l-1 3M16.500 17.500l1 3M12 6.500v8M8.500 8.500l7 4M15.500 8.500l-7 4"/>',
+      list: '<path d="M8 3.500h8v6.500a4 4 0 0 0 4 4v3a3.500 3.500 0 0 1-3.500 3.500h-5A3.500 3.500 0 0 1 8 17zM8 7h8"/>',
+      clock: '<path d="M12 21V8M12 8c0-2 1-3.500 0-5-1.500 1.200-2 3-0 5zM8.500 21h7M9 12.500c0 1.500 1.300 2.500 3 2.500s3-1 3-2.500"/>',
+      like: '<path d="M12 20.500s-8-4.500-8-10.500a4.500 4.500 0 0 1 8-2.800 4.500 4.500 0 0 1 8 2.800c0 6-8 10.500-8 10.500z"/>',
+      flame: '<path d="m12 3 2.600 5.600 6 .700-4.500 4.100 1.300 6-5.400-3.100-5.400 3.100 1.300-6-4.500-4.100 6-.700z"/>',
+      music: '<path d="M12 4.500c-3.500 0-5 3-5 6v4L5 17.500h14l-2-3v-4c0-3-1.500-6-5-6zM12 4.500V3M10 17.500a2 2 0 0 0 4 0"/>',
+      game: '<circle cx="12" cy="7.500" r="3.500"/><circle cx="12" cy="16" r="5"/><path d="M11 7h.010M13 7h.010M12 14.500h.010M12 17h.010M7.500 13.500 4.500 11M16.500 13.500l3-2.500"/>',
+      news: '<rect x="3" y="6" width="18" height="12.500" rx="1.500"/><path d="m3.500 7 8.500 6.500L20.500 7"/>',
+      trophy: '<circle cx="12" cy="14" r="6.500"/><path d="M10.500 7.500V5.500h3v2M12 5.500V3.500M6 12.500c2 1.500 4-1.500 6 0s4-1.500 6 0"/>',
+      learn: '<path d="M12 3 7.500 9h2.300L6 14h3l-3.500 4.500h13L15 14h3l-3.800-5h2.300zM12 18.500V21"/>',
+      live: '<path d="M9 21V10.500h6V21M7 21h10M12 10.500V8.500M12 8.500c-1.300-1-1.500-2.700 0-5 1.500 2.300 1.300 4 0 5z"/>'
+    },
+    // Terminal: boxes and prompts with square ends.
+    term: {
+      home: '<path d="M3.500 4.500h17v15h-17zM3.500 8.500h17M7 12.500l2.500 2-2.500 2M12 16.500h4"/>',
+      subs: '<path d="M5 19.500h.010M5 13.500a6 6 0 0 1 6 6M5 8a11.500 11.500 0 0 1 11.500 11.500M5 3.500A16 16 0 0 1 21 19.500"/>',
+      history: '<path d="M4 5.500h16M4 10h11M4 14.500h16M4 19h8"/>',
+      list: '<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/>',
+      clock: '<path d="M4.500 4.500h15v15h-15zM12 8v4.500h3.500"/>',
+      like: '<path d="M5 12.500 10 17.500 19.500 7"/>',
+      flame: '<path d="M4 19.500V4M4 19.500h16M8 15.500v-3M12 15.500v-7M16 15.500v-5"/>',
+      music: '<path d="M4 9v6M8 6v12M12 3.500v17M16 6v12M20 9v6"/>',
+      game: '<path d="M3.500 7.500h17v9h-17zM7.500 10v4M5.500 12h4M15 11h.010M17.500 13h.010"/>',
+      news: '<path d="M4 4.500h16v15H4zM7 8.500h10M7 12h10M7 15.500h5"/>',
+      trophy: '<path d="M7 4.500h10v5a5 5 0 0 1-10 0zM12 14.500v4M8 19.500h8"/>',
+      learn: '<path d="M4 5.500h7v13H4zM13 5.500h7v13h-7zM6.500 9h2M6.500 12h2M15.500 9h2M15.500 12h2"/>',
+      live: '<path d="M12 12h.010M8.500 8.500a5 5 0 0 0 0 7M15.500 8.500a5 5 0 0 1 0 7M5.500 5.500a9 9 0 0 0 0 13M18.500 5.500a9 9 0 0 1 0 13"/>'
     }
   };
 </script>
@@ -114,4 +148,4 @@
   let { name, size = 22, look = '' }: { name: IconName; size?: number; look?: string } = $props();
 </script>
 
-<svg class="ic" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{@html LOOKS[look]?.[name] ?? ICONS[name]}</svg>
+<svg class="ic" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{@html (Object.hasOwn(LOOKS, look) ? LOOKS[look][name] : undefined) ?? ICONS[name]}</svg>

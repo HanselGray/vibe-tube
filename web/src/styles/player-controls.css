@@ -56,7 +56,6 @@
 
 /* The seek bar: played, buffered, rest. Chapter marks cut it into pieces. */
 :root { --seek: #ff0033; }
-[data-skin='office'], [data-skin='map'] { --seek: var(--accent); }
 .pc-seek::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--fill, #fff) var(--p, 0%), rgba(255, 255, 255, 0.5) var(--p, 0%), rgba(255, 255, 255, 0.5) var(--b, var(--p, 0%)), rgba(255, 255, 255, 0.24) var(--b, var(--p, 0%))); }
 .pc-seek::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--fill, #fff) var(--p, 0%), rgba(255, 255, 255, 0.5) var(--p, 0%), rgba(255, 255, 255, 0.5) var(--b, var(--p, 0%)), rgba(255, 255, 255, 0.24) var(--b, var(--p, 0%))); }
 .pc-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -4px; border-radius: 50%; background: var(--fill, #fff); border: 0; transition: scale 0.1s; }
@@ -116,3 +115,6 @@ html:has(body.float) { scrollbar-gutter: auto; overflow: hidden; background: #00
 .away-msg { position: relative; display: grid; justify-items: center; gap: 12px; padding: 18px 26px; border-radius: 12px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); color: var(--text); text-align: center; }
 /* A paused embed draws its own strip along the bottom. A darker bar keeps our buttons readable over it. */
 .phost.idle:not(.audio) .pctl { background: linear-gradient(transparent, rgba(0, 0, 0, 0.82) 45%, rgba(0, 0, 0, 0.92)); }
+/* A dot on the gear while a sleep timer is set. */
+.pc-dot::before { content: ''; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--seek); }
+.pctl .pc-gear { position: relative; }

@@ -6,7 +6,7 @@ const backend = process.env.LT_BACKEND || 'http://127.0.0.1:8000';
 
 export default defineConfig({
   plugins: [svelte()],
-  build: { outDir: 'dist', emptyOutDir: true, target: 'es2022', cssCodeSplit: false },
+  build: { outDir: 'dist', emptyOutDir: true, target: 'es2022', cssCodeSplit: true },
   server: {
     port: 5173,
     proxy: { '/api': backend, '/stream': backend, '/healthz': backend }

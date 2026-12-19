@@ -1,5 +1,6 @@
 /* ================================================================ office worker mode */
 :root[data-skin='office'] {
+  --seek: var(--accent);
   --bg: #ffffff; --surface: #ffffff; --surface2: #f3f3f3; --border: #d4d4d4; --text: #1f1f1f; --muted: #5c5c5c;
   --accent: #107c41; --accent-text: #0e6b38; --control: #8a8a8a; --toast-link: #8fe0b0; --radius: 0px;
   --xl-bar: #107c41; --xl-bar-text: #ffffff; --xl-line: #e3e3e3; --xl-head: #f5f5f5; --xl-head-text: #555555;

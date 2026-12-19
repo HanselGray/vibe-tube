@@ -1,7 +1,8 @@
 <script lang="ts">
   import { api, warm } from '../lib/api.svelte';
   import { route, href, navigate, linkFromText, toTop } from '../lib/router.svelte';
-  import { lib, set, setSkin, applyTheme, rememberSearch, forgetSearch, WORKBOOK, type Skin } from '../lib/store.svelte';
+  import { lib, set, setSkin, applyTheme, rememberSearch, forgetSearch, WORKBOOK } from '../lib/store.svelte';
+  import { LOOKS, lookOf } from '../lib/skins';
   import { ui, openDialog, openMenu } from '../lib/ui.svelte';
   import Logo from '../components/Logo.svelte';
   import Icon from '../components/Icon.svelte';
@@ -111,12 +112,9 @@
     set('theme', order[(order.indexOf(lib.settings.theme) + 1) % 3]);
     applyTheme();
   }
-  const SKINS: { id: Skin; label: string; icon: 'sparkle' | 'sheet' | 'map' }[] = [
-    { id: '', label: 'Standard', icon: 'sparkle' }, { id: 'office', label: 'Office worker', icon: 'sheet' }, { id: 'map', label: 'Antique map', icon: 'map' }
-  ];
-  const skin = $derived(SKINS.find((s) => s.id === lib.settings.skin) ?? SKINS[0]);
+  const skin = $derived(lookOf(lib.settings.skin));
   function skinMenu(e: Event) {
-    openMenu(e, SKINS.map((s) => ({ icon: s.id === lib.settings.skin ? 'check' : s.icon, label: s.label + ' look', run: () => setSkin(s.id) })));
+    openMenu(e, LOOKS.map((s) => ({ icon: s.id === lib.settings.skin ? 'check' : s.icon, label: s.label + ' look', run: () => setSkin(s.id) })));
   }
   function toggleGuide() {
     if (route.name === 'watch' || innerWidth < 1000) ui.drawer = !ui.drawer;
@@ -167,7 +165,7 @@
   <button class="ibtn hide-s" type="button" onclick={() => openDialog('keys')} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><Icon name="keyboard" /></button>
   <button class="ibtn" class:on={lib.settings.audio} type="button" onclick={() => set('audio', !lib.settings.audio)} aria-pressed={lib.settings.audio} aria-label="Sound only"
     title={lib.settings.audio ? 'Sound only is on: videos play without the picture (a)' : 'Sound only: play videos without the picture (a)'}><Icon name="music" /></button>
-  <button class="ibtn" type="button" onclick={skinMenu} aria-haspopup="menu" aria-label="Look: {skin.label}" title="Look: {skin.label}"><Icon name={skin.id === 'office' ? 'sheet' : skin.id === 'map' ? 'map' : 'palette'} /></button>
+  <button class="ibtn" type="button" onclick={skinMenu} aria-haspopup="menu" aria-label="Look: {skin.label}" title="Look: {skin.label}"><Icon name={skin.icon} /></button>
   <button class="ibtn hide-s" type="button" onclick={cycleTheme} aria-label="Theme: {lib.settings.theme}" title="Theme: {lib.settings.theme}">
     <Icon name={lib.settings.theme === 'light' ? 'sun' : lib.settings.theme === 'dark' ? 'moon' : 'sparkle'} />
   </button>

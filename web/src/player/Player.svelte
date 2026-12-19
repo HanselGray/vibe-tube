@@ -52,6 +52,8 @@
   const docked = $derived(!floating && route.name === 'watch' && route.v === player.id);
   const audio = $derived(lib.settings.audio);
   const next = $derived(player.countdown ? nextVideo() : null);
+  // With autoplay off, a finished video offers the next one, where YouTube shows its end screen.
+  const after = $derived(player.state === 'ended' && !player.countdown ? nextVideo() : null);
 
   function send(func: string, ...args: unknown[]) {
     iframe?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), EMBED_ORIGIN);
@@ -291,8 +293,9 @@
     menus.gear = '';
     menus.ctx = { x: e.clientX - r.left, y: e.clientY - r.top };
   }
-  const ytLink = (at = 0) => `https://youtu.be/${player.id}${at >= 1 ? `?t=${Math.floor(at)}` : ''}`;
-  const embedCode = () => `<iframe width="560" height="315" src="${EMBED_ORIGIN}/embed/${player.id}" title="${(player.video?.title || 'Video').replace(/"/g, '&quot;')}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+  const ytLink = (at = 0) => `https://youtu.be/${encodeURIComponent(player.id)}${at >= 1 ? `?t=${Math.floor(at)}` : ''}`;
+  const attr = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const embedCode = () => `<iframe width="560" height="315" src="${EMBED_ORIGIN}/embed/${encodeURIComponent(player.id)}" title="${attr(player.video?.title || 'Video')}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
   const pick = (fn: () => unknown) => () => (closeMenus(), void fn());
   const rateName = (r: number) => (r === 1 ? 'Normal' : r + 'x');
   const SLEEPS = [10, 15, 20, 30, 45, 60];
@@ -524,7 +527,7 @@
           {#if !streamId}
             <button class="ibtn pc-extra" class:on={player.captions} type="button" onclick={toggleCaptions} aria-pressed={player.captions} aria-label="Subtitles" data-tip="Subtitles (c)"><Icon name="cc" size={18} /></button>
           {/if}
-          <button class="ibtn pc-gear pc-extra" class:on={!!menus.gear} type="button" onclick={() => ((menus.ctx = null), (menus.gear = menus.gear ? '' : 'main'))} aria-haspopup="menu" aria-expanded={!!menus.gear} aria-label="Settings" data-tip={menus.gear ? undefined : 'Settings'}><Icon name="gear" size={18} /></button>
+          <button class="ibtn pc-gear pc-extra" class:on={!!menus.gear} class:pc-dot={!!sleep.at || sleep.end} type="button" onclick={() => ((menus.ctx = null), (menus.gear = menus.gear ? '' : 'main'))} aria-haspopup="menu" aria-expanded={!!menus.gear} aria-label="Settings" data-tip={menus.gear ? undefined : 'Settings'}><Icon name="gear" size={18} /></button>
           <button class="ibtn pc-extra" class:on={audio} type="button" onclick={toggleAudio} aria-pressed={audio} aria-label="Sound only" data-tip="Sound only (a)"><Icon name="music" size={18} /></button>
           {#if floating}
             <button class="ibtn" type="button" onclick={closeFloat} aria-label="Back to the tab" data-tip="Back to the tab (p)"><Icon name="expand" size={18} /></button>
@@ -556,6 +559,18 @@
           <div class="un-actions">
             <button class="btn" type="button" onclick={cancelCountdown}>Cancel</button>
             <button class="btn primary" type="button" onclick={() => (cancelCountdown(), playNext())}>Play now</button>
+          </div>
+        </div>
+      {/if}
+
+      {#if after && !error}
+        <div class="upnext" role="group" aria-label="Up next">
+          <p class="un-label">Up next</p>
+          <p class="un-title">{after.video.title || 'Next video'}</p>
+          {#if after.video.author}<p class="un-author">{after.video.author}</p>{/if}
+          <div class="un-actions">
+            <button class="btn" type="button" onclick={() => (seek(0), togglePlay())}>Replay</button>
+            <button class="btn primary" type="button" onclick={() => void playNext()}>Play next</button>
           </div>
         </div>
       {/if}

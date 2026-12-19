@@ -27,18 +27,20 @@ const W = 160, H = 90;
 const FONT = `font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"`;
 const cache = new Map<string, string>();
 
-export type ArtStyle = 'art' | 'chart' | 'map';
+export type ArtStyle = 'art' | 'chart' | 'map' | 'xmas' | 'term';
 
 /** Returns trusted SVG markup (the only external text, the title, is escaped). */
 export function thumbArt(id: string, title = '', style: ArtStyle = 'art'): string {
   const key = style + id + '\u0000' + title;
   const hit = cache.get(key);
   if (hit) return hit;
-  const svg = style === 'chart' ? chart(id, title) : style === 'map' ? map(id, title) : pattern(id, title);
+  const svg = (GENERATORS[style] ?? pattern)(id, title);
   if (cache.size > 600) cache.clear();
   cache.set(key, svg);
   return svg;
 }
+
+const GENERATORS: Record<ArtStyle, (id: string, title: string) => string> = { art: pattern, chart, map, xmas, term };
 
 const open = (cls: string, hue: number) =>
   `<svg class="${cls}" style="--h:${hue}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">`;
@@ -275,6 +277,157 @@ function map(id: string, title: string): string {
 }
 
 /** A hue and a letter for a channel avatar, stable per channel. */
+// Christmas: each thumbnail is a small printed card, as cut in lino and pulled in three
+// inks. One motif, a ruled border and a door number as on an advent calendar. The inks
+// come from styles/skins/xmas.css (classes v0 to v3 pick the paper).
+function xmas(id: string, _title: string): string {
+  const r = seeded(hash(id));
+  const rr = (lo: number, hi: number) => lo + r() * (hi - lo);
+  const parts: string[] = [`<rect class="p0" width="${W}" height="${H}"/>`];
+  const spark = (x: number, y: number, s: number, cls = 'p2') =>
+    `<path class="${cls}" d="M${f1(x)} ${f1(y - s)}l${f1(s * 0.26)} ${f1(s * 0.74)}L${f1(x + s)} ${f1(y)}l${f1(-s * 0.74)} ${f1(s * 0.26)}L${f1(x)} ${f1(y + s)}l${f1(-s * 0.26)} ${f1(-s * 0.74)}L${f1(x - s)} ${f1(y)}l${f1(s * 0.74)} ${f1(-s * 0.26)}z"/>`;
+  // Snow, kept away from the middle where the motif sits.
+  for (let i = 0; i < 12; i++) {
+    const x = rr(8, W - 8), y = rr(8, H - 8);
+    if (Math.abs(x - 80) < 30 && Math.abs(y - 46) < 30) continue;
+    parts.push(`<circle class="p1" cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr(0.6, 1.3))}" fill-opacity=".5"/>`);
+  }
+  const kind = hash(id + '#kind') % 9;
+  let m = '';
+  switch (kind) {
+    case 0: // a fir with a garland and a star
+      m = `<path class="p1" d="M0-29 10-15H5l10 14H8l12 16h-40l12-16h-7l10-14h-5z"/><rect class="p3" x="-3" y="15" width="6" height="7"/>` +
+        `<path class="s2" d="M-7-7q7 5 15-2M-12 7q12 7 25-2"/>` +
+        `<circle class="p3" cx="-4" cy="-13" r="1.7"/><circle class="p3" cx="6" cy="1" r="1.7"/><circle class="p3" cx="-8" cy="11" r="1.7"/><circle class="p3" cx="11" cy="10" r="1.7"/>` + spark(0, -33, 5);
+      break;
+    case 1: { // an eight-point star, as knitted on a jumper
+      for (let k = 0; k < 8; k++) m += `<path class="${k % 2 ? 'p2' : 'p1'}" transform="rotate(${k * 45})" d="M0 0 4.2-10 0-27-4.2-10z"/>`;
+      for (let k = 0; k < 8; k++) m += `<circle class="p3" transform="rotate(${k * 45 + 22.5})" cx="0" cy="-21" r="1.5"/>`;
+      m += `<rect class="p0" x="-2.6" y="-2.6" width="5.2" height="5.2" transform="rotate(45)"/>`;
+      break;
+    }
+    case 2: { // a snow crystal
+      for (let k = 0; k < 6; k++) m += `<path class="s1" transform="rotate(${k * 60})" d="M0 0v-27M0-9l-6-6M0-9l6-6M0-18l-5-5M0-18l5-5"/>`;
+      m += `<circle class="p2" r="3.2"/>`;
+      break;
+    }
+    case 3: // a bauble
+      m = `<circle class="s2" cx="0" cy="-27" r="3"/><rect class="p2" x="-4" y="-25" width="8" height="5" rx="1"/><circle class="p1" cy="0" r="20"/>` +
+        `<path class="s3" d="M-19-3l4.75 5 4.75-5 4.75 5 4.75-5 4.75 5 4.75-5 4.75 5 4.75-5"/><path class="s0" d="M-17-10h34M-16 10h32"/>` +
+        [-10, -5, 0, 5, 10].map((x) => `<circle class="p2" cx="${x}" cy="15" r="1.3"/>`).join('');
+      break;
+    case 4: // a candle
+      m = `<circle class="p2" cy="-17" r="17" fill-opacity=".16"/><circle class="p2" cy="-17" r="10" fill-opacity=".22"/>` +
+        `<path class="p2" d="M0-27c5 6 5 11 0 14-5-3-5-8 0-14z"/><path class="s3" d="M0-13v3"/>` +
+        `<rect class="p1" x="-6" y="-10" width="12" height="28" rx="1.5"/><path class="p0" d="M-6-4c2 3 4 3 4 0v-6h-4z" fill-opacity=".25"/>` +
+        `<ellipse class="p3" cy="19" rx="15" ry="3.6"/>`;
+      break;
+    case 5: { // holly
+      const leaf = 'M0 0Q-5-9-12-7Q-11-13-19-14Q-18-8-27-8Q-22-3-28 3Q-20 2-18 9Q-12 4-8 9Q-5 3 0 0z';
+      m = `<path class="p1" transform="rotate(-18)" d="${leaf}"/><path class="p1" transform="scale(-1 1) rotate(-18)" d="${leaf}"/>` +
+        `<path class="s0" d="M-4-1-23-3M4-1l19-2"/>` +
+        `<circle class="p3" cx="0" cy="3" r="4.6"/><circle class="p3" cx="-5" cy="-5" r="4.6"/><circle class="p3" cx="5" cy="-5" r="4.6"/><circle class="p1" cx="-6.300" cy="-6.500" r="1" fill-opacity=".7"/>`;
+      m = `<g transform="translate(0 6)">${m}</g>`;
+      break;
+    }
+    case 6: // a parcel
+      m = `<rect class="p1" x="-18" y="-4" width="36" height="24" rx="1"/><rect class="p1" x="-21" y="-12" width="42" height="7" rx="1"/>` +
+        `<rect class="p3" x="-3.500" y="-12" width="7" height="32"/><path class="p3" d="M0-12c-6-13-19-11-15-3 2 4 10 4 15 3zM0-12c6-13 19-11 15-3-2 4-10 4-15 3z"/><circle class="p2" cy="-12" r="2.6"/>`;
+      break;
+    case 7: // a bell
+      m = `<circle class="s2" cy="-27" r="3"/><path class="p1" d="M0-25c-10 0-14 8-14 18v8l-5 8h38l-5-8v-8c0-10-4-18-14-18z"/>` +
+        `<path class="s3" d="M-14 1h28"/><circle class="p2" cy="12" r="3.600"/>`;
+      break;
+    default: { // a moon over a wood
+      const hill = (base: number, amp: number, freq: number, phase: number, cls: string, op: string) => {
+        let d = `M-80 44`;
+        for (let x = -80; x <= 80; x += 8) d += ` L${x} ${f1(base + amp * Math.sin(x * freq + phase))}`;
+        return `<path class="${cls}" d="${d} L80 44Z" fill-opacity="${op}"/>`;
+      };
+      const fir = (x: number, y: number, s: number) => `<path class="p1" transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s)})" d="M0-14 5-6H2.500L7 1h-14l4.500-7H-5z"/>`;
+      m = `<circle class="p2" cx="${f1(rr(24, 44))}" cy="-22" r="9"/>` + hill(16, 4, rr(0.03, 0.05), rr(0, 6), 'p3', '.55') + fir(rr(-50, -30), 15, 1.3) + fir(rr(-22, -8), 17, 1) + fir(rr(4, 18), 15, 1.5) + hill(26, 3, rr(0.04, 0.06), rr(0, 6), 'p1', '1');
+    }
+  }
+  const scale = kind === 8 ? 1 : rr(1.02, 1.16);
+  parts.push(`<g transform="translate(80 ${kind === 8 ? 46 : 47}) scale(${f1(scale)})">${m}</g>`);
+  if (kind !== 8) parts.push(spark(rr(20, 36), rr(30, 42), 3.2), spark(rr(122, 138), rr(54, 70), 2.6));
+  parts.push(`<rect class="fr" x="4.500" y="4.500" width="${W - 9}" height="${H - 9}" rx="2.500"/>`);
+  parts.push(`<text class="p2 no" x="11" y="17" font-size="7.500">No. ${1 + (hash(id + '#door') % 24)}</text>`);
+  return open(`art xc v${hash(id + '#ink') % 4}`, 0) + parts.join('') + `</svg>`;
+}
+
+// Terminal: each thumbnail is one pane of a system monitor. A legend row with a name
+// taken from the title, then a graph. Colours come from styles/skins/term.css.
+function term(id: string, title: string): string {
+  const r = seeded(hash(id));
+  const rr = (lo: number, hi: number) => lo + r() * (hi - lo);
+  const parts: string[] = [`<rect class="k0" width="${W}" height="${H}"/>`];
+  const kind = hash(id + '#kind') % 5;
+  const base = 83, top = 21;
+  // One column of a graph: green at the bottom, amber in the middle, coral at the top.
+  const column = (x: number, w: number, h: number) => {
+    const cut = [[0, 26, 'kg'], [26, 46, 'ka'], [46, 99, 'kc']] as const;
+    for (const [lo, hi, cls] of cut) if (h > lo) parts.push(`<rect class="${cls}" x="${f1(x)}" y="${f1(base - Math.min(h, hi))}" width="${f1(w)}" height="${f1(Math.min(h, hi) - lo)}"/>`);
+  };
+  switch (kind) {
+    case 0: { // load over time
+      for (const y of [37, 57]) parts.push(`<path class="kd" d="M6 ${y}h148" stroke-dasharray="1 3"/>`);
+      let h = rr(12, 40);
+      for (let i = 0; i < 38; i++) {
+        h = Math.max(4, Math.min(60, h + rr(-11, 11)));
+        column(6 + i * 3.9, 3, h);
+      }
+      break;
+    }
+    case 1: { // a spectrum
+      const peak = rr(2, 11);
+      for (let i = 0; i < 14; i++) {
+        const h = Math.max(5, 58 * Math.exp(-((i - peak) ** 2) / 22) * rr(0.55, 1) + rr(0, 8));
+        column(8 + i * 10.4, 7.4, h);
+        parts.push(`<rect class="kx" x="${f1(8 + i * 10.4)}" y="${f1(base - h - 4)}" width="7.400" height="1.400"/>`);
+      }
+      break;
+    }
+    case 2: // activity by day
+      for (let c = 0; c < 22; c++)
+        for (let row = 0; row < 7; row++) {
+          const v = r();
+          parts.push(`<rect class="${v < 0.45 ? 'kq' : v < 0.7 ? 'kg lo' : v < 0.9 ? 'kg' : 'ka'}" x="${f1(8 + c * 6.6)}" y="${f1(top + row * 9)}" width="5.200" height="7.400" rx="1"/>`);
+        }
+      break;
+    case 3: { // a signal on a scope
+      parts.push(`<path class="kd" d="M6 52h148" stroke-dasharray="2 3"/>`);
+      const wave = (a1: number, f: number, a2: number, g: number, ph: number) => {
+        let d = '';
+        for (let x = 6; x <= 154; x += 2) d += `${x === 6 ? 'M' : 'L'}${x} ${f1(52 + a1 * Math.sin(x * f + ph) + a2 * Math.sin(x * g + ph * 2))}`;
+        return d;
+      };
+      parts.push(`<path class="kl" d="${wave(rr(8, 14), rr(0.05, 0.09), rr(3, 7), rr(0.15, 0.3), rr(0, 6))}"/>`);
+      parts.push(`<path class="kt" d="${wave(rr(12, 22), rr(0.04, 0.08), rr(4, 9), rr(0.12, 0.26), rr(0, 6))}"/>`);
+      break;
+    }
+    default: { // a block figure between two meters
+      const cell = 8.6, cols = 7, x0 = 80 - (cols * cell) / 2;
+      for (let y = 0; y < 7; y++)
+        for (let x = 0; x < 4; x++) {
+          if (r() < 0.48) continue;
+          const cls = r() < 0.22 ? 'ka' : 'kg';
+          for (const cx of x === cols - 1 - x ? [x] : [x, cols - 1 - x]) parts.push(`<rect class="${cls}" x="${f1(x0 + cx * cell)}" y="${f1(top + y * cell)}" width="${cell - 1}" height="${cell - 1}"/>`);
+        }
+      for (const x of [10, 128])
+        for (let i = 0; i < 7; i++) {
+          parts.push(`<rect class="kq" x="${x}" y="${f1(top + 1 + i * cell)}" width="22" height="4"/><rect class="${i % 3 === 1 ? 'ka' : 'kt'}" x="${x}" y="${f1(top + 1 + i * cell)}" width="${f1(rr(4, 22))}" height="4"/>`);
+        }
+    }
+  }
+  const mono = `font-family="ui-monospace,Menlo,Consolas,monospace"`;
+  const name = esc((title.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '') || 'video').slice(0, 20));
+  parts.push(`<path class="kd" d="M0 15.500h${W}"/>`);
+  parts.push(`<text class="kn" x="7" y="11" font-size="7.500" ${mono}>${name}</text>`);
+  parts.push(`<text class="kx" x="${W - 7}" y="11" font-size="7.500" text-anchor="end" ${mono}>${['load', 'spectrum', 'activity', 'signal', 'sprite'][kind]}</text>`);
+  return open('art tm', 0) + parts.join('') + `</svg>`;
+}
+
 export function avatarArt(id: string, title = ''): { hue: number; letter: string } {
   return { hue: hash(id || title) % 360, letter: ((title.trim().replace(/^@/, '').match(/[\p{L}\p{N}]/u) || ['?'])[0]).toUpperCase() };
 }
