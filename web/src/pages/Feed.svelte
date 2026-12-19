@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { LOOKS } from '../lib/skins';
   // The account-style pages, all backed by this browser's storage:
   // subscriptions feed, history, playlists, the channel list, and "You".
   import { api, type Entry } from '../lib/api.svelte';
@@ -139,10 +140,11 @@
     <label class="switch"><input type="checkbox" checked={lib.settings.resume} onchange={(e) => set('resume', e.currentTarget.checked)} /><span>Resume videos where I left off</span></label>
     <label class="switch"><input type="checkbox" checked={lib.settings.pauseHistory} onchange={(e) => set('pauseHistory', e.currentTarget.checked)} /><span>Pause watch and search history</span></label>
     <label class="switch"><input type="checkbox" checked={lib.settings.shortcuts} onchange={(e) => set('shortcuts', e.currentTarget.checked)} /><span>Single-key keyboard shortcuts (k, j, l, m, …)</span></label>
+    <label class="switch"><input type="checkbox" checked={lib.settings.effects} onchange={(e) => (set('effects', e.currentTarget.checked), applyTheme())} /><span>Moving decoration in the looks that have it (snowfall, twinkling lights)</span></label>
     <label class="switch"><input type="checkbox" checked={lib.settings.audio} onchange={(e) => set('audio', e.currentTarget.checked)} /><span>Sound only: play the sound and show the thumbnail in place of the video</span></label>
     <label class="field">Look
       <select value={lib.settings.skin} onchange={(e) => setSkin(e.currentTarget.value as Skin)}>
-        <option value="">Standard</option><option value="office">Office worker (security spreadsheet)</option><option value="map">Antique map (engraved chart)</option>
+        {#each LOOKS as l}<option value={l.id}>{l.label}{l.note ? ` (${l.note})` : ''}</option>{/each}
       </select>
     </label>
     <label class="field">Theme

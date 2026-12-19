@@ -1,0 +1,84 @@
+/* ================================================================ Christmas look
+   A printed holiday card. Deep pine and cream paper, cranberry and a little gold, headings
+   in a display serif, a knitted band under the header, and thumbnails cut like lino
+   prints. Snow falls behind the page: a transform on its own layer, so it costs no
+   layout or paint, and it stops with data-fx='off' or reduced motion. */
+:root[data-skin='xmas'] {
+  --bg: #0e1814; --surface: #14221c; --surface2: #1d3027; --border: #2c4337; --text: #f1e9d9; --muted: #a5b0a0;
+  --accent: #e8695f; --accent-text: #f0857b; --control: #6d8475; --danger: #f0857b; --live: #c8372f; --toast-link: #9c1f26; --radius: 8px;
+  --gold: #d8b36a; --pine: #2c6b4c; --berry: #c8372f; --seek: #d8443b;
+  --c-pine: #1f4d3a; --c-berry: #a52a2a; --c-cream: #efe6d2; --c-night: #1b2a3f; --c-gold: #d8b36a; --c-ink: #1f4d3a;
+  --flake: rgba(241, 233, 217, 0.4);
+  --display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+:root[data-skin='xmas'][data-theme='light'] {
+  --bg: #f4eee1; --surface: #fbf7ee; --surface2: #e9e2d0; --border: #d6cdb6; --text: #1f2d26; --muted: #5d685f;
+  --accent: #a3262b; --accent-text: #9c1f26; --control: #8a8a76; --danger: #9c1f26; --toast-link: #f3b0a8;
+  --gold: #8f6d1f; --pine: #1f5a40; --berry: #a3262b; --seek: #b02a2f;
+  --c-pine: #23553f; --c-berry: #a52a2a; --c-cream: #fbf7ee; --c-night: #22344c; --c-gold: #c99a3c; --c-ink: #23553f;
+  --flake: rgba(120, 140, 130, 0.35);
+}
+/* Snow: one sparse layer that slides down by exactly one tile, so the loop has no seam. */
+[data-skin='xmas'] body:not(.float)::before {
+  content: ''; position: fixed; left: 0; right: 0; top: -420px; height: calc(100vh + 420px); z-index: -1; pointer-events: none;
+  background-image: radial-gradient(circle, var(--flake) 0 1.4px, transparent 1.9px), radial-gradient(circle, var(--flake) 0 1px, transparent 1.5px), radial-gradient(circle, var(--flake) 0 1.8px, transparent 2.3px), radial-gradient(circle, var(--flake) 0 0.9px, transparent 1.4px);
+  background-size: 420px 420px;
+  background-position: 50px 70px, 230px 250px, 330px 130px, 140px 360px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin='xmas'][data-fx='on'] body:not(.float)::before { animation: xm-fall 38s linear infinite; will-change: transform; }
+}
+@keyframes xm-fall { to { transform: translate3d(0, 420px, 0); } }
+/* The header, with a knitted band along its lower edge. */
+[data-skin='xmas'] header.top { background: var(--bg); border-bottom: 1px solid var(--border); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-skin='xmas'] header.top::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 16px; pointer-events: none;
+  background: var(--berry); opacity: 0.9;
+  -webkit-mask: url(/knit.svg) 0 0 / 24px 16px repeat-x; mask: url(/knit.svg) 0 0 / 24px 16px repeat-x;
+}
+[data-skin='xmas'] main { padding-top: 28px; }
+[data-skin='xmas'] main.watch { padding-top: 34px; }
+[data-skin='xmas'] .chipwrap.sticky { top: calc(var(--sticky-top) + 17px); }
+[data-skin='xmas'] .logo { font: 600 20px/1 var(--display); letter-spacing: 0; }
+[data-skin='xmas'] .logo b { color: var(--accent-text); font-style: italic; }
+[data-skin='xmas'] .mark-body { fill: var(--berry); }
+[data-skin='xmas'] .mark-play { fill: #fbf7ee; }
+[data-skin='xmas'] :is(.pagehead h1, .wtitle, .chead-text h1, .plhead h1, .dialog h2, .chdr h2, .about h2, .un-title) { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
+[data-skin='xmas'] h2.section, [data-skin='xmas'] .side h2 { font: italic 600 20px/1.2 var(--display); letter-spacing: 0; }
+[data-skin='xmas'] h2.section::after { content: ''; order: 2; flex: 1; height: 1px; background: linear-gradient(to right, var(--gold), transparent); opacity: 0.6; }
+[data-skin='xmas'] h2.section .btn { order: 3; }
+[data-skin='xmas'] h2.section .ic { color: var(--gold); }
+[data-skin='xmas'] .guide h2 { font: italic 600 16px/22px var(--display); color: var(--gold); }
+[data-skin='xmas'] .ctitle { font-weight: 600; }
+[data-skin='xmas'] form.search input { background: var(--surface); border-radius: 999px; }
+[data-skin='xmas'] .chip, [data-skin='xmas'] .btn, [data-skin='xmas'] .ptool { border-radius: 999px; }
+[data-skin='xmas'] .chip { background: none; box-shadow: inset 0 0 0 1px var(--border); }
+[data-skin='xmas'] .chip:hover { background: var(--surface2); }
+[data-skin='xmas'] .chip.on { background: var(--berry); color: #fbf7ee; box-shadow: none; }
+[data-skin='xmas'] .tab.on { color: var(--text); border-bottom-color: var(--berry); }
+[data-skin='xmas'] :is(.btn.primary, .btn.sub:not(.on)) { background: var(--berry); color: #fbf7ee; }
+[data-skin='xmas'] .gitem { border-radius: 999px; }
+[data-skin='xmas'] .guide:not(.full) .gitem { border-radius: 12px; }
+[data-skin='xmas'] .gitem.on { background: color-mix(in srgb, var(--pine) 38%, transparent); }
+[data-skin='xmas'] .gitem.on .ic { color: var(--gold); }
+[data-skin='xmas'] .guide .ic { stroke-width: 1.6; }
+[data-skin='xmas'] .av { background: var(--pine); color: #fbf7ee; font-family: var(--display); }
+[data-skin='xmas'] .thumb { border-radius: 6px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent), 0 6px 14px -8px rgba(0, 0, 0, 0.55); }
+[data-skin='xmas'] .dur { background: rgba(14, 24, 20, 0.86); color: #f1e9d9; border-radius: 3px; }
+[data-skin='xmas'] .tprog, [data-skin='xmas'] .tplay { background: var(--berry); }
+[data-skin='xmas'] .switch input:checked { background: var(--pine); }
+[data-skin='xmas'] .mode { color: var(--gold); background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
+[data-skin='xmas'] .loadbar { background: var(--gold); }
+[data-skin='xmas'] :is(.desc, .settings, .filters, .lpanel, .menu, .dialog, .suggest) { border: 1px solid var(--border); }
+[data-skin='xmas'] .phost.mini { border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); }
+/* The prints. Four papers, picked per video; three inks on each. */
+.art.xc { --p0: var(--c-pine, #1f4d3a); --p1: var(--c-cream, #efe6d2); --p2: var(--c-gold, #d8b36a); --p3: var(--c-berry, #a52a2a); }
+.art.xc.v1 { --p0: var(--c-berry, #a52a2a); --p3: var(--c-ink, #1f4d3a); }
+.art.xc.v2 { --p0: var(--c-cream, #efe6d2); --p1: var(--c-ink, #1f4d3a); --p2: #b98a2f; }
+.art.xc.v3 { --p0: var(--c-night, #1b2a3f); }
+.art.xc .p0 { fill: var(--p0); } .art.xc .p1 { fill: var(--p1); } .art.xc .p2 { fill: var(--p2); } .art.xc .p3 { fill: var(--p3); }
+.art.xc :is(.s0, .s1, .s2, .s3) { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.art.xc .s0 { stroke: var(--p0); stroke-width: 1.1; } .art.xc .s1 { stroke: var(--p1); stroke-width: 2; } .art.xc .s2 { stroke: var(--p2); } .art.xc .s3 { stroke: var(--p3); stroke-width: 2.2; }
+.art.xc .fr { fill: none; stroke: var(--p2); stroke-width: 0.8; opacity: 0.75; }
+.art.xc .no { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 600; }
+[data-skin='xmas'] .guide { padding-top: 22px; }

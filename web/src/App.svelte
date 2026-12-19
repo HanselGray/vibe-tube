@@ -4,6 +4,7 @@
   import { lib, art } from './lib/store.svelte';
   import { pip, closeFloat } from './player/pip.svelte';
   import Office from './layout/Office.svelte';
+  import StatusLine from './layout/StatusLine.svelte';
   import { player, load, close, nextVideo } from './player/player.svelte';
   import { api, warm, busy } from './lib/api.svelte';
   import { installKeys } from './lib/keys';
@@ -101,6 +102,7 @@
 <Header bind:this={header} />
 <div class="shell" class:watching={route.name === 'watch'} class:rail={!lib.settings.guide}>
   {#if lib.settings.skin === 'office'}<Office />{/if}
+  {#if lib.settings.skin === 'term'}<StatusLine />{/if}
   <Guide />
   <main id="main" tabindex="-1" class:watch={route.name === 'watch'} class:theater={route.name === 'watch' && lib.settings.theater}>
     {#if !pip.win}

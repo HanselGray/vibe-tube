@@ -1,10 +1,11 @@
 import { mount } from 'svelte';
-// Faces for the antique chart look. The browser only downloads them when that look is on.
-import '@fontsource/eb-garamond/400.css';
-import '@fontsource/eb-garamond/400-italic.css';
-import '@fontsource/eb-garamond/600.css';
-import '@fontsource/playfair-display/600.css';
 import './styles/index.css';
 import App from './App.svelte';
+import { lib } from './lib/store.svelte';
+import { loadSkin } from './lib/skins';
+
+// A saved look's stylesheet comes first, so the page is never drawn half dressed.
+// A look that fails to load must never keep the app from starting.
+await loadSkin(lib.settings.skin).catch(() => {});
 
 mount(App, { target: document.getElementById('app')! });

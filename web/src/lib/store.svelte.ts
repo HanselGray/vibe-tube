@@ -2,6 +2,7 @@
 // no sign-in, so everything lives in localStorage and syncs between tabs.
 
 import { thumbArt } from './art';
+import { loadSkin, lookOf, type Skin } from './skins';
 import type { Entry } from './api.svelte';
 
 export interface Saved {
@@ -32,10 +33,10 @@ const defaults = {
   searches: [] as string[],
   settings: {
     autoplay: true, theater: false, volume: 100, muted: false, rate: 1, guide: true,
-    theme: 'auto' as 'auto' | 'dark' | 'light', pauseHistory: false, resume: true, shortcuts: true, skin: '' as Skin, audio: false
+    theme: 'auto' as 'auto' | 'dark' | 'light', pauseHistory: false, resume: true, shortcuts: true, skin: '' as Skin, audio: false, effects: true
   }
 };
-export type Skin = '' | 'office' | 'map';
+export type { Skin } from './skins';
 type Data = typeof defaults;
 type Key = keyof Data;
 
@@ -46,7 +47,10 @@ function load<K extends Key>(k: K): Data[K] {
     const raw = JSON.parse(localStorage.getItem(PREFIX + k) || 'null');
     if (raw == null) return def;
     if (Array.isArray(def)) return (Array.isArray(raw) ? raw : def) as Data[K];
-    return { ...def, ...(typeof raw === 'object' ? raw : {}) } as Data[K];
+    const out = { ...def, ...(typeof raw === 'object' ? raw : {}) } as Data[K];
+    // The look is used as a key and as an attribute: only a known id gets past this point.
+    if (k === 'settings') (out as Data['settings']).skin = lookOf(String((out as Data['settings']).skin)).id;
+    return out;
   } catch {
     return def;
   }
@@ -70,7 +74,8 @@ export function save(k: Key) {
 addEventListener('storage', (e) => {
   const k = e.key?.startsWith(PREFIX) ? (e.key.slice(PREFIX.length) as Key) : null;
   if (k && k in defaults) (lib[k] as unknown) = load(k);
-  if (k === 'settings') applyTheme(); // another tab changed the theme or the look
+  // Another tab changed the theme or the look. The look's stylesheet has to be here first.
+  if (k === 'settings') void loadSkin(lib.settings.skin).then(applyTheme, applyTheme);
 });
 
 export const toSaved = (e: Partial<Entry> & { id: string }): Saved => ({
@@ -244,11 +249,12 @@ export function applyTheme() {
   const t = lib.settings.theme === 'auto' ? (dark.matches ? 'dark' : 'light') : lib.settings.theme;
   const root = document.documentElement;
   root.dataset.theme = t;
-  const skin = lib.settings.skin;
+  const look = lookOf(lib.settings.skin), skin = look.id;
   if (skin) root.dataset.skin = skin;
   else delete root.dataset.skin;
-  const bar = skin === 'office' ? (t === 'dark' ? '#0f3d24' : '#107c41') : skin === 'map' ? (t === 'dark' ? '#1a2030' : '#e6dab8') : t === 'dark' ? '#101011' : '#fafafa';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
+  // Moving decoration (snowfall, twinkling lights) can be switched off in the settings.
+  root.dataset.fx = lib.settings.effects ? 'on' : 'off';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.bar[t === 'dark' ? 0 : 1]);
   document.querySelector('link[rel="icon"]')?.setAttribute('href', skin === 'office' ? '/favicon-office.svg' : '/favicon.svg');
 }
 dark.addEventListener('change', applyTheme);
@@ -256,13 +262,14 @@ applyTheme();
 
 /** Special themes. Office worker mode dresses the page as a security team's spreadsheet; map mode as an antique travel chart. */
 export const WORKBOOK = 'SOC_Findings_Tracker_Q4.xlsx';
-export function setSkin(skin: Skin) {
+export async function setSkin(skin: Skin) {
+  await loadSkin(skin); // its stylesheet first, so the switch happens in one step
   set('skin', skin);
   applyTheme();
 }
 /** The browser-tab title. In office mode every page is the same workbook. */
 /** Thumbnail markup for an id: a quiet pattern, or a chart in office mode, a small map in map mode. */
-export const art = (id: string, title = '') => thumbArt(id, title, lib.settings.skin === 'office' ? 'chart' : lib.settings.skin === 'map' ? 'map' : 'art');
+export const art = (id: string, title = '') => thumbArt(id, title, lookOf(lib.settings.skin).art);
 export const pageTitle = (t = '') => (lib.settings.skin === 'office' ? WORKBOOK : t ? `${t} - VibeTube` : 'VibeTube');
 
 // ---------------------------------------------------------------- toasts

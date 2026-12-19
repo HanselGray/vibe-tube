@@ -2,6 +2,7 @@
    After a lithographed travel chart of the 1880s: cream paper, sepia ink, pale washes,
    double neatlines, spaced capitals and italic notes. */
 :root[data-skin='map'] {
+  --seek: var(--accent);
   --bg: #e6dab8; --surface: #efe6cb; --surface2: #dccfa9; --border: #b3a37c; --text: #3b3226; --muted: #6c5f47;
   --accent: #8a2f22; --accent-text: #8a2f22; --control: #8c7d5c; --danger: #8a2f22; --live: #8a2f22; --toast-link: #f0d9a8; --radius: 0px;
   --ink: #3b3226;
