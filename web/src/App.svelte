@@ -2,21 +2,21 @@
   import { untrack, tick } from 'svelte';
   import { route, navigate, href } from './lib/router.svelte';
   import { lib, art } from './lib/store.svelte';
-  import { pip, closeFloat } from './lib/pip.svelte';
-  import Office from './lib/Office.svelte';
-  import { player, load, close, nextVideo } from './lib/player.svelte';
-  import { api, warm } from './lib/api.svelte';
+  import { pip, closeFloat } from './player/pip.svelte';
+  import Office from './layout/Office.svelte';
+  import { player, load, close, nextVideo } from './player/player.svelte';
+  import { api, warm, busy } from './lib/api.svelte';
   import { installKeys } from './lib/keys';
-  import Header from './lib/Header.svelte';
-  import Guide from './lib/Guide.svelte';
-  import Player from './lib/Player.svelte';
-  import Home from './lib/Home.svelte';
-  import Results from './lib/Results.svelte';
-  import Watch from './lib/Watch.svelte';
-  import Channel from './lib/Channel.svelte';
-  import PlaylistPage from './lib/PlaylistPage.svelte';
-  import Feed from './lib/Feed.svelte';
-  import Overlays from './lib/Overlays.svelte';
+  import Header from './layout/Header.svelte';
+  import Guide from './layout/Guide.svelte';
+  import Player from './player/Player.svelte';
+  import Home from './pages/Home.svelte';
+  import Results from './pages/Results.svelte';
+  import Watch from './pages/Watch.svelte';
+  import Channel from './pages/Channel.svelte';
+  import PlaylistPage from './pages/PlaylistPage.svelte';
+  import Feed from './pages/Feed.svelte';
+  import Overlays from './layout/Overlays.svelte';
 
   let header = $state<ReturnType<typeof Header>>();
   let playerEl = $state<ReturnType<typeof Player>>();
@@ -69,6 +69,25 @@
     if (next) api.watch(next.id).catch(() => {});
   });
 
+  // The thin bar at the top of the window while a page loads. Loads that finish at once
+  // never show it.
+  let bar = $state<'' | 'run' | 'done'>('');
+  let barTimer: ReturnType<typeof setTimeout> | undefined;
+  let barSince = 0;
+  $effect(() => {
+    const on = busy.n > 0;
+    untrack(() => {
+      clearTimeout(barTimer);
+      if (on) {
+        if (bar !== 'run') barSince = Date.now();
+        bar = 'run';
+      } else if (bar === 'run') {
+        bar = Date.now() - barSince > 150 ? 'done' : '';
+        barTimer = setTimeout(() => (bar = ''), 450);
+      }
+    });
+  });
+
   // Media-key metadata.
   $effect(() => {
     if (!('mediaSession' in navigator)) return;
@@ -78,6 +97,7 @@
 
 <a class="skip" href="#main">Skip to content</a>
 <div class="sr-only" role="status">{announce}</div>
+<div class="loadbar {bar}" aria-hidden="true"></div>
 <Header bind:this={header} />
 <div class="shell" class:watching={route.name === 'watch'} class:rail={!lib.settings.guide}>
   {#if lib.settings.skin === 'office'}<Office />{/if}

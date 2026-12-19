@@ -1,18 +1,27 @@
 import { lib, set } from './store.svelte';
-import { pip, toggleFloat, closeFloat } from './pip.svelte';
+import { pip, toggleFloat, closeFloat } from '../player/pip.svelte';
 // Global keyboard shortcuts, matching the real site's set where it makes sense here.
 
 import { route, href, navigate } from './router.svelte';
 import { ui, closeMenu, openDialog } from './ui.svelte';
 import {
   player, togglePlay, seekBy, seek, seekPercent, seekChapter, volumeBy, toggleMute, toggleCaptions, toggleTheater, toggleMini,
-  rateBy, playNext, playPrevious, close, pause, cancelCountdown, flash
-} from './player.svelte';
+  rateBy, playNext, playPrevious, close, pause, cancelCountdown, flash, menus, closeMenus
+} from '../player/player.svelte';
 
 export interface KeyHooks { focusSearch(): void; fullscreen(): void }
 
-const typing = (el: Element | null) =>
-  !!el && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el as HTMLElement).isContentEditable);
+// Sliders, checkboxes and buttons are inputs too, but nobody types in them: after a drag
+// on the seek bar or a click on the Autoplay switch the shortcuts must still work.
+const NOT_TEXT = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color', 'image']);
+// The constructors are taken from the element's own window: the floating player's
+// elements are not instances of this window's classes.
+const typing = (el: Element | null) => {
+  if (!el) return false;
+  const tag = el.tagName;
+  if (tag === 'INPUT') return !NOT_TEXT.has((el as HTMLInputElement).type);
+  return tag === 'TEXTAREA' || tag === 'SELECT' || (el as HTMLElement).isContentEditable;
+};
 
 let handler: ((e: KeyboardEvent) => void) | null = null;
 /** Makes the shortcuts work in another window of this app (the floating player). */
@@ -31,6 +40,7 @@ export function installKeys(hooks: KeyHooks) {
     const inFloat = doc !== document; // the key was pressed in the floating player
     const el = doc.activeElement;
     if (e.key === 'Escape') {
+      if (menus.gear || menus.ctx) return closeMenus();
       if (inFloat) return player.countdown ? cancelCountdown() : closeFloat();
       if (ui.menu) return closeMenu();
       if (ui.dialog) return; // <dialog> closes itself
@@ -63,8 +73,13 @@ export function installKeys(hooks: KeyHooks) {
     if (!player.id) return;
     // Space and arrows keep their normal job on a focused control, and arrows/Home/End
     // only drive the player while it is on screen; otherwise they scroll the page.
-    const onControl = !!el && el !== document.body && el.matches('button, a, summary, [role="button"], [role="tab"], [role="menuitem"]');
+    const onControl = !!el && el !== doc.body && el.matches('button, a, summary, input, [role="button"], [role="tab"], [role="menuitem"]');
+    // A focused slider keeps its own arrow keys, except the seek bar: there the arrows
+    // jump five seconds like everywhere else.
+    if (el?.matches('input[type="range"]:not(.pc-main)') && /^(Arrow|Home|End|Page)/.test(k)) return;
     const playerInView = inFloat || (route.name === 'watch' ? scrollY < innerHeight * 0.6 : false);
+
+    const onSeekBar = !!el?.matches('.pc-main');
 
     if (e.shiftKey) {
       if (k === 'N') return (done(), void playNext());
@@ -82,10 +97,11 @@ export function installKeys(hooks: KeyHooks) {
       case 'l': return (done(), seekBy(10));
       case 'ArrowLeft': return (done(), seekBy(-5));
       case 'ArrowRight': return (done(), seekBy(5));
-      case 'ArrowUp': if (playerInView) (done(), volumeBy(5)); return;
-      case 'ArrowDown': if (playerInView) (done(), volumeBy(-5)); return;
-      case 'Home': if (playerInView) (done(), seek(0)); return;
-      case 'End': if (playerInView && player.duration) (done(), seek(player.duration - 1)); return;
+      // On the focused seek bar these never fall through to the slider's own handling.
+      case 'ArrowUp': if (playerInView) (done(), volumeBy(5)); else if (onSeekBar) done(); return;
+      case 'ArrowDown': if (playerInView) (done(), volumeBy(-5)); else if (onSeekBar) done(); return;
+      case 'Home': if (playerInView || onSeekBar) (done(), seek(0)); return;
+      case 'End': if ((playerInView || onSeekBar) && player.duration) (done(), seek(player.duration - 1)); return;
       case 'm': return (done(), void toggleMute());
       case 'c': return (done(), toggleCaptions());
       case 'f': if (!inFloat && !pip.win) (done(), hooks.fullscreen()); return;

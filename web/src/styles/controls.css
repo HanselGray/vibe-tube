@@ -1,0 +1,77 @@
+/* ---------------------------------------------------------------- buttons, chips, forms */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 16px; border-radius: 8px; white-space: nowrap;
+  border: 1px solid transparent; background: var(--surface2); font-weight: 650; font-size: 14px; transition: transform 0.1s, background 0.15s;
+}
+.btn:hover { background: var(--border); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; pointer-events: none; }
+.btn.primary { background: var(--text); color: var(--bg); }
+.btn.primary:hover { background: color-mix(in srgb, var(--text) 85%, var(--bg)); }
+.btn.small { padding: 3px 12px; font-size: 13px; margin-left: auto; }
+.btn.ghost { background: transparent; color: var(--muted); margin-left: auto; }
+.btn.ghost:hover { color: var(--text); background: var(--surface2); }
+.btn.link { background: none; padding: 4px 8px; margin-left: -8px; color: var(--accent); }
+.btn.link:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.btn.icon { padding: 8px 10px; }
+.btn.on { color: var(--text); background: color-mix(in srgb, var(--accent) 24%, var(--surface2)); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.btn.sub { background: var(--text); color: var(--bg); }
+.btn.sub:hover { background: color-mix(in srgb, var(--text) 85%, var(--bg)); }
+.btn.sub.on { background: var(--surface2); color: var(--text); }
+.ibtn { display: inline-grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text); }
+.ibtn:hover { background: var(--surface2); }
+.ibtn.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+.chipbar { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 4px 0; overflow-x: auto; scrollbar-width: none; }
+.chipbar::-webkit-scrollbar { display: none; }
+.chipwrap { position: relative; margin: 0 0 16px; }
+.chipwrap > .chipbar.chipbar { margin: 0; }
+/* The sticky bar reaches across the page's side padding, so nothing shows beside it while cards pass under. */
+.chipwrap.sticky { position: sticky; top: var(--sticky-top); z-index: 20; margin: -12px -20px 12px; padding: 8px 20px; background: var(--bg); }
+.chipwrap.sticky .chip-arrow.l { left: 20px; }
+.chipwrap.sticky .chip-arrow.r { right: 20px; }
+.chip-arrow { position: absolute; top: 50%; translate: 0 -50%; z-index: 1; width: 34px; height: 34px; background: var(--bg); box-shadow: 0 0 10px 10px var(--bg); }
+.chip-arrow:hover { background: var(--surface2); }
+.chip-arrow.l { left: 0; }
+.chip-arrow.r { right: 0; }
+@media (hover: none) { .chip-arrow { display: none; } }
+.chip {
+  flex: none; padding: 6px 14px; border-radius: 10px; font-size: 14px; font-weight: 650; border: 0;
+  background: var(--surface2); transition: background 0.15s, transform 0.1s;
+}
+.chip:hover { background: var(--border); }
+.chip:active { transform: scale(0.96); }
+.chip.on { background: var(--text); color: var(--bg); }
+
+.switch { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.switch input { appearance: none; -webkit-appearance: none; width: 38px; height: 22px; margin: 0; border-radius: 999px; background: var(--control); position: relative; transition: background 0.15s; cursor: pointer; flex: none; }
+.switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: translate 0.15s var(--ease); }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { translate: 16px 0; }
+select { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--control); background: var(--surface); }
+.field { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.field input, .copyrow input { height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--control); background: var(--bg); color: var(--text); min-width: 0; flex: 1; }
+.copyrow { display: flex; gap: 8px; }
+
+/* ---------------------------------------------------------------- page chrome */
+.qotd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+.qotd blockquote { margin: 0; font-style: italic; }
+.qotd figcaption { font-size: 12px; opacity: 0.8; }
+h2.section { display: flex; align-items: center; gap: 10px; margin: 24px 0 12px; font-size: 19px; font-weight: 650; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+h2.section .ic { color: var(--muted); }
+.pagehead { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 6px 0 18px; }
+.pagehead h1 { font-size: 28px; font-weight: 650; letter-spacing: -0.03em; margin-right: auto; }
+.hsearch, .chsearch { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 38px; border-radius: 999px; background: var(--surface); border: 1px solid var(--control); color: var(--muted); }
+.hsearch input, .chsearch input { border: 0; outline: 0; background: none; color: var(--text); width: 190px; min-width: 0; }
+.hsearch:focus-within, .chsearch:focus-within { border-color: var(--accent); }
+.notice { display: flex; align-items: center; gap: 8px; margin: 10px 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.msg { text-align: center; padding: 48px 16px; color: var(--muted); }
+.msg h3 { margin: 0 0 6px; color: var(--text); font-size: 18px; }
+.msg.err h3 { color: var(--danger); }
+.msg p { margin: 0 0 14px; overflow-wrap: anywhere; }
+.side .msg { padding: 16px; }
+.sentinel { height: 1px; }
+.vmark { display: inline-flex; vertical-align: -2px; margin-left: 4px; color: var(--muted); }
+.cmeta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.cmeta.err { color: var(--danger); }
+.av { display: inline-grid; place-items: center; flex: none; border-radius: 50%; color: #fff; font-weight: 600; background: hsl(var(--h) var(--av)); user-select: none; }
