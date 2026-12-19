@@ -7,7 +7,7 @@
   import { lib, toast, set, art } from '../lib/store.svelte';
   import {
     player, setBackend, report, describe, close, expand, togglePlay, playNext, playPrevious, nextVideo, cancelCountdown, tickCountdown, seek, toggleMute,
-    setVolume, setRate, toggleCaptions, toggleTheater, toggleMini, RATES, chapters,
+    setVolume, volumeBy, seekBy, setRate, toggleCaptions, toggleTheater, toggleMini, RATES, chapters, menus, closeMenus, sleep, setSleep,
     type Backend
   } from './player.svelte';
   import { closeFloat, toggleFloat, redress, type FloatKind } from './pip.svelte';
@@ -167,6 +167,7 @@
       if (typeof info.volume === 'number') up.volume = info.volume;
       if (typeof info.muted === 'boolean') up.muted = info.muted;
       if (typeof info.playbackRate === 'number') up.rate = info.playbackRate;
+      if (typeof info.videoLoadedFraction === 'number') loaded = info.videoLoadedFraction;
       report(up);
       const vd = info.videoData as { video_id?: string; title?: string; author?: string } | undefined;
       if (vd?.video_id === player.id && vd.title) describe({ id: player.id, title: vd.title, author: vd.author });
@@ -243,19 +244,91 @@
 
   // ---- our own controls. They sit inside the frame and hide while the video plays untouched.
   let active = $state(true);
-  let menu = $state(false); // the speed and loop menu
+  let playerEl = $state<HTMLDivElement>();
+  let loaded = $state(0); // how much of the video is buffered, 0 to 1
+  // A change of video or of the player's place (docked, miniplayer, full screen) closes the menus.
+  $effect(() => {
+    void [docked, player.id, player.fullscreen];
+    untrack(closeMenus);
+  });
+  $effect(() => {
+    void player.id;
+    loaded = 0;
+  });
+  // A press anywhere outside an open menu closes it. A press on the picture only closes
+  // it: that click must not also pause the video.
+  let swallowClick = false;
+  $effect(() => {
+    if (!menus.gear && !menus.ctx) return;
+    const doc = win.document;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (t?.closest?.('.pc-menu, .pc-gear')) return;
+      swallowClick = !!t?.closest?.('.pcover');
+      closeMenus();
+    };
+    doc.addEventListener('pointerdown', onDown, true);
+    return () => doc.removeEventListener('pointerdown', onDown, true);
+  });
+  // An open menu takes the focus, so the arrow keys and Escape work in it.
+  $effect(() => {
+    void [menus.gear, menus.ctx];
+    if (menus.gear || menus.ctx) queueMicrotask(() => playerEl?.querySelector<HTMLElement>('.pc-menu button')?.focus({ preventScroll: true }));
+  });
+  function menuKeys(e: KeyboardEvent) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const items = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('button')];
+    const i = items.indexOf(win.document.activeElement as HTMLElement);
+    e.preventDefault();
+    e.stopPropagation();
+    items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+  }
+  // Right click: our menu. A second right click closes it and gets the browser's own.
+  function onContext(e: MouseEvent) {
+    if (menus.ctx || error || player.countdown || !playerEl) return closeMenus();
+    e.preventDefault();
+    const r = playerEl.getBoundingClientRect();
+    menus.gear = '';
+    menus.ctx = { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  const ytLink = (at = 0) => `https://youtu.be/${player.id}${at >= 1 ? `?t=${Math.floor(at)}` : ''}`;
+  const embedCode = () => `<iframe width="560" height="315" src="${EMBED_ORIGIN}/embed/${player.id}" title="${(player.video?.title || 'Video').replace(/"/g, '&quot;')}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+  const pick = (fn: () => unknown) => () => (closeMenus(), void fn());
+  const rateName = (r: number) => (r === 1 ? 'Normal' : r + 'x');
+  const SLEEPS = [10, 15, 20, 30, 45, 60];
+  const sleepName = () => (sleep.end ? 'End of video' : sleep.at ? `${Math.max(1, Math.ceil((sleep.at - Date.now()) / 60_000))} min` : 'Off');
+  const chapterNow = $derived.by(() => {
+    let title = '';
+    for (const c of chapters.list) if (c.t <= shownTime) title = c.title;
+    return title;
+  });
+  // The wheel over the volume control changes the volume. Svelte's own wheel handler
+  // is passive and could not stop the page from scrolling.
+  function wheelVolume(node: HTMLElement) {
+    const onWheel = (e: WheelEvent) => (e.preventDefault(), volumeBy(e.deltaY < 0 ? 5 : -5));
+    node.addEventListener('wheel', onWheel, { passive: false });
+    return { destroy: () => node.removeEventListener('wheel', onWheel) };
+  }
+  // A double tap on the left or right third seeks ten seconds, like YouTube on a phone.
+  let lastDown = { touch: false, x: 0.5 };
+  function onDouble() {
+    if (lastDown.touch && lastDown.x < 0.35) return seekBy(-10);
+    if (lastDown.touch && lastDown.x > 0.65) return seekBy(10);
+    if (fsBtn) toggleFullscreen();
+  }
   let quietTimer: number | undefined;
   function wake() {
     active = true;
     win.clearTimeout(quietTimer);
     quietTimer = win.setTimeout(() => (active = false), 2600);
   }
-  const quiet = $derived(player.state === 'playing' && !active && !menu && !audio);
+  const quiet = $derived(player.state === 'playing' && !active && !menus.gear && !menus.ctx && !audio);
   let touchWake = false; // a first tap on a hidden bar only shows it
   const fsBtn = $derived(docked || player.fullscreen);
   let scrub = $state<number | null>(null); // the position under the thumb while dragging
   const shownTime = $derived(scrub ?? player.time);
   const pct = $derived(player.duration ? Math.min(100, (shownTime / player.duration) * 100) : 0);
+  const buf = $derived(Math.max(pct, Math.min(100, loaded * 100)));
   // The time under the pointer on the seek bar, with the chapter it falls in.
   let tip = $state<{ x: number; t: number; chapter: string } | null>(null);
   function tipMove(e: PointerEvent) {
@@ -328,7 +401,8 @@
 {#if player.id}
   <div class="phost" class:docked class:mini={!docked && !floating} class:float={!!floating} class:audio class:idle={player.state !== 'playing'} class:blocked={needsClick && player.state !== 'playing' && !error}
     class:theater={docked && lib.settings.theater} class:quiet bind:this={host} onpointermove={wake} onpointerdown={wake} onpointerleave={() => (active = false)} onfocusin={wake} role="group" aria-label="Video player">
-    <div class="player">
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="player" bind:this={playerEl} oncontextmenu={onContext}>
       {#key frameKey}
         {#if streamId}
           <!-- svelte-ignore a11y_media_has_caption -->
@@ -337,6 +411,7 @@
             ontimeupdate={() => report({ time: video?.currentTime ?? 0 })}
             onvolumechange={() => video && report({ volume: Math.round(video.volume * 100), muted: video.muted })}
             onratechange={() => video && report({ rate: video.playbackRate })}
+            onprogress={() => video && video.duration && video.buffered.length && (loaded = video.buffered.end(video.buffered.length - 1) / video.duration)}
             onerror={onVideoError}></video>
         {:else if frameSrc}
           <iframe bind:this={iframe} src={frameSrc} title="Video player" onload={onFrameLoad} inert
@@ -346,7 +421,8 @@
         {/if}
       {/key}
 
-      <button class="pcover" type="button" onpointerdown={(e) => (touchWake = quiet && e.pointerType === 'touch')} onclick={() => (touchWake ? (touchWake = false) : menu ? (menu = false) : togglePlay())} ondblclick={() => fsBtn && toggleFullscreen()} aria-label={player.state === 'playing' ? 'Pause' : 'Play'}>
+      <button class="pcover" type="button" onpointerdown={(e) => ((touchWake = quiet && e.pointerType === 'touch'), (lastDown = { touch: e.pointerType === 'touch', x: e.offsetX / (e.currentTarget.clientWidth || 1) }))}
+        onclick={() => (touchWake ? (touchWake = false) : swallowClick ? (swallowClick = false) : togglePlay())} ondblclick={onDouble} aria-label={player.state === 'playing' ? 'Pause' : 'Play'}>
         {#if audio}
           {@html art(player.id, player.video?.title || '')}
           <span class="pc-meta">
@@ -357,21 +433,66 @@
         {/if}
         {#if needsClick && player.state !== 'playing' && !error}
           <span class="pc-start"><span class="pc-big"><Icon name="play" size={30} /></span><b>Click to play</b></span>
-        {:else if player.state !== 'playing' && player.state !== 'loading' && !player.countdown && !error}
-          <span class="pc-big"><Icon name={ended ? 'replay' : 'play'} size={30} /></span>
+        {:else if ended && !player.countdown && !error}
+          <span class="pc-big"><Icon name="replay" size={30} /></span>
+        {:else if player.state === 'loading' && (streamId || audio) && !error}
+          <span class="pc-spin" aria-hidden="true"></span>
+        {/if}
+        {#if player.pulse && !ended && !error}
+          {#key player.pulseKey}<span class="pc-pulse" aria-hidden="true"><Icon name={player.pulse} size={30} /></span>{/key}
         {/if}
       </button>
-      {#if menu}
-        <div class="pc-menu" role="menu" aria-label="Playback settings" tabindex="-1" onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (menu = false))}>
-          <p>Playback speed</p>
-          <div class="pc-rates">
+      {#if player.fullscreen}
+        <div class="pc-title"><b>{player.video?.title || ''}</b>{#if player.video?.author}<span>{player.video.author}</span>{/if}</div>
+      {/if}
+      {#if menus.stats}
+        <div class="pc-stats">
+          <button type="button" onclick={() => (menus.stats = false)} aria-label="Close the statistics">[X]</button>
+          <dl>
+            <dt>Video ID</dt><dd>{player.id}</dd>
+            <dt>Player</dt><dd>{streamId ? 'local stream (/stream)' : 'embed (youtube-nocookie.com)'}</dd>
+            <dt>Viewport</dt><dd>{void player.time, playerEl?.clientWidth}x{playerEl?.clientHeight} @ {win.devicePixelRatio}</dd>
+            <dt>State</dt><dd>{player.state}, {player.rate}x</dd>
+            <dt>Position</dt><dd>{player.time.toFixed(1)} / {player.duration.toFixed(1)} s</dd>
+            <dt>Buffered</dt><dd>{Math.round(loaded * 100)}%</dd>
+            <dt>Volume</dt><dd>{player.volume}%{player.muted ? ' (muted)' : ''}</dd>
+            <dt>Chapters</dt><dd>{chapters.list.length}</dd>
+          </dl>
+        </div>
+      {/if}
+      {#if menus.ctx}
+        <div class="pc-menu pc-ctx" role="menu" aria-label="Video menu" tabindex="-1" style:left="min({menus.ctx.x}px, calc(100% - 262px))" style:top="min({menus.ctx.y}px, calc(100% - {floating ? 232 : 268}px))" onkeydown={menuKeys}>
+          <button type="button" role="menuitemcheckbox" aria-checked={player.loop} onclick={pick(() => (player.loop = !player.loop))}><Icon name="repeat" size={18} /> Loop {#if player.loop}<span class="pc-state"><Icon name="check" size={16} /></span>{/if}</button>
+          <button type="button" role="menuitem" onclick={pick(() => copyText(ytLink(), 'Video link copied'))}><Icon name="link" size={18} /> Copy video URL</button>
+          <button type="button" role="menuitem" onclick={pick(() => copyText(ytLink(player.time), 'Video link copied'))}><Icon name="clock" size={18} /> Copy video URL at current time</button>
+          <button type="button" role="menuitem" onclick={pick(() => copyText(embedCode(), 'Embed code copied'))}><Icon name="share" size={18} /> Copy embed code</button>
+          {#if !floating}<button type="button" role="menuitem" onclick={pick(toggleFloat)}><Icon name="pip" size={18} /> Picture in picture</button>{/if}
+          <button type="button" role="menuitem" onclick={pick(() => (menus.stats = !menus.stats))}><Icon name="sheet" size={18} /> Stats for nerds</button>
+        </div>
+      {/if}
+      {#if menus.gear}
+        <div class="pc-menu pc-gearmenu" role="menu" aria-label="Playback settings" tabindex="-1" onkeydown={menuKeys}>
+          {#if menus.gear === 'main'}
+            {#if !streamId}
+              <button type="button" role="menuitemcheckbox" aria-checked={player.captions} onclick={toggleCaptions}><Icon name="cc" size={18} /> Subtitles <span class="pc-state">{player.captions ? 'On' : 'Off'}</span></button>
+            {/if}
+            <button type="button" role="menuitem" onclick={() => (menus.gear = 'sleep')}><Icon name="moon" size={18} /> Sleep timer <span class="pc-state">{void player.time, sleepName()} <Icon name="right" size={14} /></span></button>
+            <button type="button" role="menuitem" onclick={() => (menus.gear = 'speed')}><Icon name="speed" size={18} /> Playback speed <span class="pc-state">{rateName(player.rate)} <Icon name="right" size={14} /></span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked={player.loop} onclick={() => (player.loop = !player.loop)}><Icon name="repeat" size={18} /> Loop <span class="pc-state">{player.loop ? 'On' : 'Off'}</span></button>
+            <button type="button" role="menuitemcheckbox" aria-checked={audio} onclick={toggleAudio}><Icon name="music" size={18} /> Sound only <span class="pc-state">{audio ? 'On' : 'Off'}</span></button>
+          {:else if menus.gear === 'speed'}
+            <button class="pc-back" type="button" onclick={() => (menus.gear = 'main')}><Icon name="left" size={16} /> Playback speed</button>
             {#each RATES as r}
-              <button type="button" role="menuitemradio" aria-checked={player.rate === r} class:on={player.rate === r} onclick={() => (setRate(r), (menu = false))}>{r === 1 ? 'Normal' : r + 'x'}</button>
+              <button type="button" role="menuitemradio" aria-checked={player.rate === r} onclick={() => (setRate(r), (menus.gear = 'main'))}><span class="pc-tick">{#if player.rate === r}<Icon name="check" size={16} />{/if}</span> {rateName(r)}</button>
             {/each}
-          </div>
-          <button type="button" role="menuitemcheckbox" aria-checked={player.loop} class:on={player.loop} onclick={() => (player.loop = !player.loop)}>
-            <Icon name="repeat" size={16} /> Loop this video <span class="pc-state">{player.loop ? 'On' : 'Off'}</span>
-          </button>
+          {:else}
+            <button class="pc-back" type="button" onclick={() => (menus.gear = 'main')}><Icon name="left" size={16} /> Sleep timer</button>
+            <button type="button" role="menuitemradio" aria-checked={!sleep.at && !sleep.end} onclick={() => (setSleep(0), (menus.gear = 'main'))}><span class="pc-tick">{#if !sleep.at && !sleep.end}<Icon name="check" size={16} />{/if}</span> Off</button>
+            {#each SLEEPS as m}
+              <button type="button" role="menuitemradio" aria-checked={false} onclick={() => (setSleep(m), (menus.gear = 'main'))}><span class="pc-tick"></span> {m} minutes</button>
+            {/each}
+            <button type="button" role="menuitemradio" aria-checked={sleep.end} onclick={() => (setSleep('end'), (menus.gear = 'main'))}><span class="pc-tick">{#if sleep.end}<Icon name="check" size={16} />{/if}</span> End of video</button>
+          {/if}
         </div>
       {/if}
       <div class="pctl">
@@ -379,38 +500,44 @@
         <div class="pc-bar" onpointermove={tipMove} onpointerleave={() => (tip = null)}>
           {#if tip}<span class="pc-tip" style:left="{tip.x}px" aria-hidden="true">{#if tip.chapter}<b>{tip.chapter}</b>{/if}{fmtTime(tip.t)}</span>{/if}
           <!-- A mouse drag must not leave the focus on the slider: the arrow keys would then move it by one second. -->
-          <input class="pc-seek pc-main" type="range" min="0" max={Math.max(1, Math.floor(player.duration))} step="1" value={Math.floor(shownTime)} style:--p="{pct}%"
+          {#if player.duration}
+            {#each chapters.list as c}{#if c.t > 0 && c.t < player.duration}<i class="pc-chap" style:--at={c.t / player.duration}></i>{/if}{/each}
+          {/if}
+          <input class="pc-seek pc-main" type="range" min="0" max={Math.max(1, Math.floor(player.duration))} step="1" value={Math.floor(shownTime)} style:--p="{pct}%" style:--b="{buf}%"
             aria-label="Seek" aria-valuetext="{fmtTime(shownTime)} of {fmtTime(player.duration)}" disabled={!player.duration}
             oninput={(e) => (scrub = +e.currentTarget.value)} onchange={(e) => (seek(+e.currentTarget.value), (scrub = null))} onpointerup={(e) => e.currentTarget.blur()} />
         </div>
         <div class="pc-row">
-          <button class="ibtn" type="button" onclick={playPrevious} aria-label="Previous" title="Previous (Shift+P)"><Icon name="prev" size={18} /></button>
-          <button class="ibtn" type="button" onclick={togglePlay} aria-label={player.state === 'playing' ? 'Pause' : ended ? 'Replay' : 'Play'} title={player.state === 'playing' ? 'Pause (k)' : ended ? 'Replay (k)' : 'Play (k)'}>
+          <button class="ibtn" type="button" onclick={playPrevious} aria-label="Previous" data-tip="Previous (Shift+P)"><Icon name="prev" size={18} /></button>
+          <button class="ibtn" type="button" onclick={togglePlay} aria-label={player.state === 'playing' ? 'Pause' : ended ? 'Replay' : 'Play'} data-tip={player.state === 'playing' ? 'Pause (k)' : ended ? 'Replay (k)' : 'Play (k)'}>
             <Icon name={player.state === 'playing' ? 'pause' : ended ? 'replay' : 'play'} size={20} />
           </button>
-          <button class="ibtn" type="button" onclick={playNext} aria-label="Next" title="Next (Shift+N)"><Icon name="next" size={18} /></button>
-          <button class="ibtn" type="button" onclick={toggleMute} aria-label={player.muted ? 'Unmute' : 'Mute'} title="Mute (m)"><Icon name={player.muted ? 'mute' : 'volume'} size={18} /></button>
+          <button class="ibtn" type="button" onclick={playNext} aria-label="Next" data-tip="Next (Shift+N)"><Icon name="next" size={18} /></button>
+          <span class="pc-volgrp" use:wheelVolume>
+          <button class="ibtn" type="button" onclick={toggleMute} aria-label={player.muted ? 'Unmute' : 'Mute'} data-tip={player.muted ? 'Unmute (m)' : 'Mute (m)'}><Icon name={player.muted ? 'mute' : 'volume'} size={18} /></button>
           <input class="pc-seek pc-vol" type="range" min="0" max="100" step="5" value={player.muted ? 0 : player.volume} style:--p="{player.muted ? 0 : player.volume}%"
             aria-label="Volume" oninput={(e) => setVolume(+e.currentTarget.value, +e.currentTarget.value === 0)} onpointerup={(e) => e.currentTarget.blur()} />
+          </span>
           <button class="pc-time" type="button" onclick={() => (remaining = !remaining)} title={remaining ? 'Show the time played' : 'Show the time left'} aria-label="{fmtTime(shownTime)} of {fmtTime(player.duration)}">{remaining && player.duration ? '-' + fmtTime(player.duration - shownTime) : fmtTime(shownTime)}{player.duration ? ` / ${fmtTime(player.duration)}` : ''}</button>
+          {#if chapterNow}<span class="pc-chapter" title={chapterNow}>{chapterNow}</span>{/if}
           <span class="pc-sp"></span>
           {#if !streamId}
-            <button class="ibtn" class:on={player.captions} type="button" onclick={toggleCaptions} aria-pressed={player.captions} aria-label="Subtitles" title="Subtitles (c)"><Icon name="cc" size={18} /></button>
+            <button class="ibtn pc-extra" class:on={player.captions} type="button" onclick={toggleCaptions} aria-pressed={player.captions} aria-label="Subtitles" data-tip="Subtitles (c)"><Icon name="cc" size={18} /></button>
           {/if}
-          <button class="ibtn" class:on={menu} type="button" onclick={() => (menu = !menu)} aria-haspopup="menu" aria-expanded={menu} aria-label="Playback settings" title="Speed and loop"><Icon name="gear" size={18} /></button>
-          <button class="ibtn" class:on={audio} type="button" onclick={toggleAudio} aria-pressed={audio} aria-label="Sound only" title="Sound only (a)"><Icon name="music" size={18} /></button>
+          <button class="ibtn pc-gear pc-extra" class:on={!!menus.gear} type="button" onclick={() => ((menus.ctx = null), (menus.gear = menus.gear ? '' : 'main'))} aria-haspopup="menu" aria-expanded={!!menus.gear} aria-label="Settings" data-tip={menus.gear ? undefined : 'Settings'}><Icon name="gear" size={18} /></button>
+          <button class="ibtn pc-extra" class:on={audio} type="button" onclick={toggleAudio} aria-pressed={audio} aria-label="Sound only" data-tip="Sound only (a)"><Icon name="music" size={18} /></button>
           {#if floating}
-            <button class="ibtn" type="button" onclick={closeFloat} aria-label="Back to the tab" title="Back to the tab (p)"><Icon name="expand" size={18} /></button>
+            <button class="ibtn" type="button" onclick={closeFloat} aria-label="Back to the tab" data-tip="Back to the tab (p)"><Icon name="expand" size={18} /></button>
           {:else}
             {#if !player.fullscreen}
-              <button class="ibtn" type="button" onclick={toggleFloat} aria-label="Picture in picture" title="Picture in picture (p)"><Icon name="pip" size={18} /></button>
+              <button class="ibtn" type="button" onclick={toggleFloat} aria-label="Picture in picture" data-tip="Picture in picture (p)"><Icon name="pip" size={18} /></button>
             {/if}
             {#if docked && !player.fullscreen}
-              <button class="ibtn" type="button" onclick={toggleMini} aria-label="Miniplayer" title="Miniplayer (i)"><Icon name="mini" size={18} /></button>
-              <button class="ibtn pc-wide" class:on={lib.settings.theater} type="button" onclick={toggleTheater} aria-pressed={lib.settings.theater} aria-label="Theater mode" title="Theater mode (t)"><Icon name="theater" size={18} /></button>
+              <button class="ibtn" type="button" onclick={toggleMini} aria-label="Miniplayer" data-tip="Miniplayer (i)"><Icon name="mini" size={18} /></button>
+              <button class="ibtn pc-wide" class:on={lib.settings.theater} type="button" onclick={toggleTheater} aria-pressed={lib.settings.theater} aria-label="Theater mode" data-tip={lib.settings.theater ? 'Default view (t)' : 'Theater mode (t)'}><Icon name="theater" size={18} /></button>
             {/if}
             {#if fsBtn}
-              <button class="ibtn" type="button" onclick={toggleFullscreen} aria-label={player.fullscreen ? 'Exit full screen' : 'Full screen'} title="Full screen (f)"><Icon name="fullscreen" size={18} /></button>
+              <button class="ibtn" type="button" onclick={toggleFullscreen} aria-label={player.fullscreen ? 'Exit full screen' : 'Full screen'} data-tip={player.fullscreen ? 'Exit full screen (f)' : 'Full screen (f)'}><Icon name="fullscreen" size={18} /></button>
             {/if}
           {/if}
         </div>

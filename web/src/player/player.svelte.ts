@@ -3,7 +3,7 @@
 
 import { api, type Entry } from '../lib/api.svelte';
 import { href, navigate, route, canGoBack, pageBehindPlayer } from '../lib/router.svelte';
-import { lib, listById, isLocalList, QUEUE, remember, setProgress, progressOf, set, toSaved, dequeue, type Saved } from '../lib/store.svelte';
+import { lib, listById, isLocalList, QUEUE, remember, setProgress, progressOf, set, toSaved, dequeue, toast, type Saved } from '../lib/store.svelte';
 
 export type PlayState = 'idle' | 'loading' | 'playing' | 'paused' | 'ended';
 
@@ -34,8 +34,40 @@ export const player = $state({
   upNext: null as Entry | null, // autoplay candidate, set by the watch page
   countdown: 0, // seconds left before autoplay moves on (0 = none)
   bezel: '', // short feedback text for keyboard actions ("+10s", "1.5x")
-  bezelKey: 0
+  bezelKey: 0,
+  pulse: '' as '' | 'play' | 'pause', // the icon that flashes in the middle on play and pause
+  pulseKey: 0
 });
+
+// The menus drawn inside the player: the gear menu with its panels, and the right-click
+// menu. They live here so Escape (keys.ts) and a change of video or window can close them.
+export const menus = $state({ gear: '' as '' | 'main' | 'speed' | 'sleep', ctx: null as { x: number; y: number } | null, stats: false });
+export function closeMenus() {
+  menus.gear = '';
+  menus.ctx = null;
+}
+
+// Sleep timer: pause after a number of minutes, or when the current video ends.
+export const sleep = $state({ at: 0, end: false });
+let sleepTimer: ReturnType<typeof setTimeout> | undefined;
+export function setSleep(v: number | 'end') {
+  clearTimeout(sleepTimer);
+  sleep.at = 0;
+  sleep.end = v === 'end';
+  if (typeof v === 'number' && v > 0) {
+    sleep.at = Date.now() + v * 60_000;
+    sleepTimer = setTimeout(sleepNow, v * 60_000);
+  }
+  flash(v === 'end' ? 'Sleep timer: end of video' : v ? `Sleep timer: ${v} min` : 'Sleep timer off');
+}
+function sleepNow() {
+  clearTimeout(sleepTimer);
+  sleep.at = 0;
+  sleep.end = false;
+  if (!player.id) return;
+  pause();
+  toast('Sleep timer ended. Playback is paused.');
+}
 
 /** What the active backend (embed or <video>) must implement. */
 export interface Backend {
@@ -149,6 +181,11 @@ export function syncLocalList() {
 export function close() {
   cancelCountdown();
   saveProgress();
+  closeMenus();
+  menus.stats = false;
+  clearTimeout(sleepTimer);
+  sleep.at = 0;
+  sleep.end = false;
   Object.assign(player, { id: '', video: null, list: '', listItems: [], listTitle: '', state: 'idle', mini: false, time: 0, duration: 0, upNext: null, loop: false, listLoop: false, shuffle: false });
 }
 
@@ -228,6 +265,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 let deadline = 0;
 function onEnded() {
   saveProgress();
+  if (sleep.end) return sleepNow();
   if (player.loop) return void (seek(0), play());
   const inList = !!player.list && !!neighbour(1);
   if (!inList && !(lib.settings.autoplay && nextVideo())) return;
@@ -258,8 +296,11 @@ export const play = () => backend?.play();
 export const pause = () => backend?.pause();
 export function togglePlay() {
   if (!player.id) return;
-  if (player.state === 'playing') (pause(), flash('Paused'));
-  else (play(), flash('Playing'));
+  // The icon in the middle says what happened, as on YouTube. No text is needed.
+  player.pulse = player.state === 'playing' ? 'pause' : 'play';
+  player.pulseKey++;
+  if (player.state === 'playing') pause();
+  else play();
 }
 export function seek(t: number) {
   if (!player.id) return;

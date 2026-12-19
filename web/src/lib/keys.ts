@@ -6,7 +6,7 @@ import { route, href, navigate } from './router.svelte';
 import { ui, closeMenu, openDialog } from './ui.svelte';
 import {
   player, togglePlay, seekBy, seek, seekPercent, seekChapter, volumeBy, toggleMute, toggleCaptions, toggleTheater, toggleMini,
-  rateBy, playNext, playPrevious, close, pause, cancelCountdown, flash
+  rateBy, playNext, playPrevious, close, pause, cancelCountdown, flash, menus, closeMenus
 } from '../player/player.svelte';
 
 export interface KeyHooks { focusSearch(): void; fullscreen(): void }
@@ -40,6 +40,7 @@ export function installKeys(hooks: KeyHooks) {
     const inFloat = doc !== document; // the key was pressed in the floating player
     const el = doc.activeElement;
     if (e.key === 'Escape') {
+      if (menus.gear || menus.ctx) return closeMenus();
       if (inFloat) return player.countdown ? cancelCountdown() : closeFloat();
       if (ui.menu) return closeMenu();
       if (ui.dialog) return; // <dialog> closes itself

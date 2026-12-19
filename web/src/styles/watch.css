@@ -89,3 +89,5 @@ a.oname:hover { color: var(--accent); }
 .lp-items { max-height: 420px; overflow-y: auto; padding: 4px; scrollbar-width: thin; position: relative; }
 .lp-items .card.compact .thumb { width: 110px; }
 .lp-empty { padding: 14px; }
+/* The page keeps room for its scrollbar. In full screen that room showed as a black strip beside the video. */
+:root:has(.phost:fullscreen) { scrollbar-gutter: auto; overflow: hidden; }
