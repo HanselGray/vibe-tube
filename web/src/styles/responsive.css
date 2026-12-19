@@ -1,0 +1,40 @@
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 1180px) {
+  main.watch { grid-template-columns: minmax(0, 1fr); }
+  main.watch > .side, main.watch.theater > .side { grid-column: 1; grid-row: 3; padding-top: 24px; }
+  .plpage { grid-template-columns: minmax(0, 1fr); }
+  .plhead { position: static; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); column-gap: 20px; }
+  .plhead .plart { grid-row: span 6; align-self: start; }
+}
+@media (max-width: 720px) {
+  :root { --header-h: 52px; }
+  header.top, .ghd { gap: 6px; padding: 0 8px; }
+  .logo span, .khint, .mode, .hide-s { display: none; }
+  main { padding: 10px 12px 64px; }
+  .chipwrap.sticky { margin: -10px -12px 10px; padding: 6px 12px; }
+  .chipwrap.sticky .chip-arrow.l { left: 12px; }
+  .chipwrap.sticky .chip-arrow.r { right: 12px; }
+  main.watch { padding-top: 0; }
+  main.watch > .phost.docked { margin: 0 -12px; position: sticky; top: var(--header-h); z-index: 20; }
+  main.watch > .phost.docked .player { border-radius: 0; }
+  .grid { gap: 22px; }
+  .card.row .thumb { width: 44%; }
+  .card.row .ctitle { font-size: 15px; }
+  .card.row .cdesc { display: none; }
+  .card.compact .thumb { width: 150px; }
+  .chan.row .chan-link { padding-left: 0; }
+  .chan .av { width: 64px !important; height: 64px !important; font-size: 28px !important; }
+  .channel .chead { gap: 14px; }
+  .chsearch { display: none; }
+  .plhead { grid-template-columns: minmax(0, 1fr); }
+  .phost.mini { right: 8px; bottom: 8px; width: min(340px, calc(100vw - 16px)); }
+  .pagehead h1 { font-size: 22px; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .skel, .eq i { animation: none; }
+  .bezel { animation: none; opacity: 1; }
+}
+@media (max-width: 720px) {
+  html:has(main.watch) { scroll-padding-top: calc(var(--header-h) + 56.25vw + 12px); }
+}

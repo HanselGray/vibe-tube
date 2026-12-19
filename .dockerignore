@@ -1,6 +1,7 @@
 **
 !go.mod
-!*.go
+!main.go
+!internal/**
 !web/package.json
 !web/package-lock.json
 !web/index.html

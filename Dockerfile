@@ -33,7 +33,8 @@ FROM ${GO_IMAGE} AS build
 WORKDIR /src
 # Standard library only: no module downloads needed.
 COPY go.mod ./
-COPY *.go ./
+COPY main.go ./
+COPY internal ./internal
 COPY --from=web /app/web/dist ./web/dist
 RUN go vet ./... \
  && CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o /out/vibetube .

@@ -4,7 +4,7 @@ import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/400-italic.css';
 import '@fontsource/eb-garamond/600.css';
 import '@fontsource/playfair-display/600.css';
-import './app.css';
+import './styles/index.css';
 import App from './App.svelte';
 
 mount(App, { target: document.getElementById('app')! });

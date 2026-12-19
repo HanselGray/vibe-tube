@@ -25,9 +25,7 @@ Adding `?mode=stream` to a URL plays a muxed mp4 through the server's `/stream` 
 
 Stream mode works for few videos today. YouTube offers most videos only as separate picture and sound files, and its CDN stops a download after about the first minute unless the request carries an attestation token that this app cannot produce. When the stream fails, the player switches to the embed and says so under the video.
 
-If you run `relay.py` on another machine, set `RELAY_TOKEN` there and `STREAM_RELAY_TOKEN` here, and put TLS in front of it. Without a token, anyone who can reach its port can stream through it.
-
-**Stream mode is still buggy.** It fails on many videos with "No muxed (video+audio) mp4 is available", and it plays at 360p when it works. Use the embed for normal viewing. Playing the separate video and audio tracks together is planned and not built yet.
+If you run `relay/relay.py` on another machine, set `RELAY_TOKEN` there and `STREAM_RELAY_TOKEN` here, and put TLS in front of it. It refuses to start on a non-loopback address without a token, unless you set `RELAY_ALLOW_OPEN=1`.
 
 ## Run it
 
@@ -39,6 +37,17 @@ docker compose up -d
 ```
 
 Then open http://localhost:8000. The container listens on 127.0.0.1 only, runs as a non-root user with a read-only filesystem, and has no Linux capabilities.
+
+## Layout
+
+| Path | What is in it |
+| --- | --- |
+| `main.go` | Embeds the built frontend and starts the server. |
+| `internal/server/` | The Go backend, one package, standard library only. `server.go` has the routes, `handlers.go` the JSON API, `stream.go` the `/stream` relay and `middleware.go` the security headers and the local-only check. `search.go`, `watch.go`, `comments.go`, `channel.go` and `playlist.go` read YouTube data, with the shared parsers in `entries.go`. `innertube_app.go`, `dataapi.go` and `piped.go` are the fallback backends. `upstream.go` makes every outbound request and holds the host guard. Tests sit beside the code, with fixtures in `testdata/`. |
+| `web/src/` | The Svelte app. `pages/` has one component per route, `layout/` the header, sidebar and dialogs, `player/` the player and its state, `components/` the shared pieces, `lib/` the router, API client, saved library and thumbnail art, and `styles/` the stylesheets, with one file per look in `styles/skins/`. |
+| `relay/relay.py` | The optional stream relay for another host. |
+| `scripts/build.sh`, `Dockerfile`, `compose.yaml` | Build and run the container. |
+| `legacy/` | The earlier Python server, kept for reference. |
 
 ## Develop
 
@@ -76,10 +85,10 @@ The server reads these environment variables. All are optional.
 | `ALLOWED_HOSTS` | Extra host names the server accepts in the `Host` header. By default it accepts `localhost`, `127.0.0.1` and `::1`, and answers 403 to anything else. |
 | `YOUTUBE_API_KEY` | A YouTube Data API key, used as a search fallback. |
 | `PIPED_API` | Comma-separated Piped API base URLs, used as a last fallback. |
-| `STREAM_RELAY` | Base URL of a `relay.py` instance. With it set, `/stream` fetches video bytes from the relay. |
+| `STREAM_RELAY` | Base URL of a `relay/relay.py` instance. With it set, `/stream` fetches video bytes from the relay. |
 | `STREAM_RELAY_TOKEN` | Shared secret the relay expects in `X-Relay-Token`. |
 
-`relay.py` is a standalone Python server with no dependencies. Run it on a host that can reach `*.googlevideo.com` when the machine running VibeTube cannot. It reads `RELAY_HOST`, `RELAY_PORT`, `RELAY_TOKEN` and `PIPED_API`.
+`relay/relay.py` is a standalone Python server with no dependencies. Run it on a host that can reach `*.googlevideo.com` when the machine running VibeTube cannot. It reads `RELAY_HOST`, `RELAY_PORT`, `RELAY_TOKEN` and `PIPED_API`.
 
 ## Dependencies
 
@@ -89,7 +98,7 @@ After changing a dependency, run `npm audit` and `npm audit signatures` in `web/
 
 ## Known limits
 
-- The server parses undocumented responses from `youtubei.googleapis.com`. When their shape changes, pages come back empty until `browse.go` is updated.
+- The server parses undocumented responses from `youtubei.googleapis.com`. When their shape changes, pages come back empty until the parsers in `internal/server` are updated.
 - There is no trending feed. Home and the topic chips run searches.
 - Quality, captions and seeking inside the iframe belong to the embed.
 - Stream mode needs a muxed mp4. Many videos now offer only separate video and audio tracks, and the server reports that instead of playing them.

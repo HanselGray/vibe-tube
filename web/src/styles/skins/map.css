@@ -1,0 +1,107 @@
+/* ================================================================ antique map mode
+   After a lithographed travel chart of the 1880s: cream paper, sepia ink, pale washes,
+   double neatlines, spaced capitals and italic notes. */
+:root[data-skin='map'] {
+  --bg: #e6dab8; --surface: #efe6cb; --surface2: #dccfa9; --border: #b3a37c; --text: #3b3226; --muted: #6c5f47;
+  --accent: #8a2f22; --accent-text: #8a2f22; --control: #8c7d5c; --danger: #8a2f22; --live: #8a2f22; --toast-link: #f0d9a8; --radius: 0px;
+  --ink: #3b3226;
+  --w1: #a8ba8c; --w2: #d9d08c; --w3: #efd0b6; --w4: #adc6ba; --w5: #c8a684;
+  --font: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --display: 'Playfair Display', 'EB Garamond', Georgia, serif;
+  --header-h: 60px;
+}
+:root[data-skin='map'][data-theme='dark'] {
+  --bg: #1a2030; --surface: #222a3c; --surface2: #2d374d; --border: #4d5871; --text: #e9dfc3; --muted: #aca691;
+  --accent: #f0a35e; --accent-text: #f0a35e; --control: #7f8aa3; --danger: #f0a35e; --live: #b8482f; --toast-link: #8a2f22;
+  --ink: #d6ccab;
+  --w1: #35584f; --w2: #5d6240; --w3: #7a5540; --w4: #3b4f6e; --w5: #5a4466;
+}
+[data-skin='map'] body { font-size: 17px; line-height: 1.4; }
+/* Paper: a faint graticule, darker towards the edges. The shading sits on its own fixed layer so scrolling repaints nothing. */
+[data-skin='map'] body:not(.float) {
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
+  background-size: 168px 168px;
+}
+[data-skin='map'] body:not(.float)::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, #fff 16%, transparent), transparent 55%, color-mix(in srgb, var(--ink) 16%, transparent)); }
+[data-skin='map'] header.top { background: var(--bg); border-bottom: 3px double var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-skin='map'] .logo { font: 600 15px/1 var(--display); letter-spacing: 0.24em; text-transform: uppercase; }
+[data-skin='map'] .logo b { color: var(--accent-text); }
+[data-skin='map'] .mark-body { fill: var(--ink); }
+[data-skin='map'] :is(.pagehead h1, .wtitle, .chead-text h1, .plhead h1, .dialog h2, .chdr h2, .about h2) { font-family: var(--display); font-weight: 600; letter-spacing: 0.01em; }
+/* Spaced capitals for anything that names a place to go. */
+[data-skin='map'] :is(.chip, .tab, .gitem, .btn, .ptool, .mode, h2.section, .guide h2, .side h2, .fgroup h3, .keys h3, .pc-tag, .dur) { text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; font-weight: 400; }
+[data-skin='map'] h2.section, [data-skin='map'] .guide h2, [data-skin='map'] .side h2 { font-family: var(--display); font-weight: 600; letter-spacing: 0.2em; font-size: 13px; }
+[data-skin='map'] h2.section::after { content: ''; flex: 1; height: 3px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--border); margin-left: 6px; }
+[data-skin='map'] h2.section .ic { display: none; }
+[data-skin='map'] h2.section .btn.small { order: 2; margin-left: 6px; }
+[data-skin='map'] .chipbar { gap: 26px; padding: 8px 2px; margin-bottom: 18px; }
+[data-skin='map'] .chip, [data-skin='map'] .tab { padding: 3px 0; background: none; border: 0; border-radius: 0; color: var(--muted); letter-spacing: 0.2em; border-bottom: 3px double transparent; }
+[data-skin='map'] .chip:hover, [data-skin='map'] .tab:hover { background: none; color: var(--text); }
+[data-skin='map'] .chip.on, [data-skin='map'] .tab.on { background: none; color: var(--text); border-bottom-color: var(--ink); }
+[data-skin='map'] .tabs { gap: 26px; border-bottom: 0; }
+[data-skin='map'] .tabnav { gap: 26px; }
+[data-skin='map'] .gitem, [data-skin='map'] .ghead { border-radius: 0; }
+[data-skin='map'] .guide.full .gitem { gap: 16px; }
+[data-skin='map'] .guide:not(.full) .gitem { font-size: 8px; letter-spacing: 0.02em; }
+[data-skin='map'] .guide .ic { stroke-width: 1.2; }
+[data-skin='map'] .gitem:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+[data-skin='map'] .gitem.on { background: none; color: var(--accent-text); }
+[data-skin='map'] .gitem.on span { text-decoration: underline; text-decoration-style: double; text-underline-offset: 5px; }
+[data-skin='map'] .gitem.on .ic { color: var(--accent); }
+[data-skin='map'] .guide.overlay { background: var(--bg); border-right: 3px double var(--ink); }
+[data-skin='map'] .ghd { border-bottom: 3px double var(--ink); }
+[data-skin='map'] .ghint, [data-skin='map'] .cmeta, [data-skin='map'] .cauthor, [data-skin='map'] .qotd blockquote, [data-skin='map'] .youintro, [data-skin='map'] .cnote, [data-skin='map'] input::placeholder { font-style: italic; }
+[data-skin='map'] hr { border-top: 1px solid var(--border); }
+[data-skin='map'] :is(.btn, .ptool, .seg, select, form.search input, .hsearch, .chsearch, .field input, .copyrow input, .mode, .ibtn, .fopt, kbd, .toast, .check) { border-radius: 0; }
+[data-skin='map'] :is(.btn, .ptool, .seg, select, form.search input, .hsearch, .chsearch) { background: var(--surface); border: 1px solid var(--control); }
+[data-skin='map'] .seg .btn, [data-skin='map'] .ptool select { border: 0; background: none; }
+[data-skin='map'] .btn { padding: 7px 14px; }
+[data-skin='map'] :is(.btn, .ptool):hover { background: var(--surface2); }
+[data-skin='map'] :is(.btn.primary, .btn.sub:not(.on)) { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+[data-skin='map'] .btn.on, [data-skin='map'] .ptool.on { background: var(--surface2); box-shadow: inset 0 0 0 1px var(--ink); color: var(--text); border-color: var(--ink); }
+[data-skin='map'] .btn.link, [data-skin='map'] .btn.ghost { border-color: transparent; background: none; }
+[data-skin='map'] .mode { background: none; border: 1px solid var(--accent); color: var(--accent-text); font-size: 10.5px; }
+[data-skin='map'] form.search input:focus { border-color: var(--ink); }
+[data-skin='map'] .avatar { border-color: var(--ink); }
+/* Cartouches: a ruled box with a hairline inside it. */
+[data-skin='map'] :is(.desc, .filters, .settings, .lpanel, .plhead, .menu, .dialog, .away-msg, .suggest) {
+  background: var(--surface); border: 1px solid var(--ink); border-radius: 0; box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--border);
+}
+[data-skin='map'] .desc:not(.expanded):hover { background: var(--surface); }
+[data-skin='map'] .lpanel header { background: none; border-bottom: 1px solid var(--border); }
+[data-skin='map'] .menu button { text-transform: none; }
+/* Thumbnails are sheets with their own neatline. */
+[data-skin='map'] .thumb { border-radius: 0; background: var(--bg); box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 30%, transparent), 0 3px 8px -4px color-mix(in srgb, var(--ink) 50%, transparent); }
+[data-skin='map'] .thumb.stack { margin-top: 8px; box-shadow: 5px -5px 0 -1px var(--surface2), 5px -5px 0 0 var(--border), 0 3px 8px -4px color-mix(in srgb, var(--ink) 50%, transparent); }
+[data-skin='map'] .dur { right: 9px; bottom: 9px; padding: 0 6px; border-radius: 0; background: var(--surface); color: var(--text); border: 1px solid var(--ink); font-size: 10.5px; letter-spacing: 0.08em; }
+[data-skin='map'] .dur.live { background: var(--live); color: #f3e9cf; border-color: var(--live); }
+[data-skin='map'] .tplay { border-radius: 50%; background: var(--accent); }
+[data-skin='map'] .tprog { background: var(--accent); }
+[data-skin='map'] .ctitle { font-size: 18px; font-weight: 600; line-height: 1.22; }
+[data-skin='map'] .card.compact .ctitle { font-size: 16px; }
+[data-skin='map'] .card.row .ctitle { font-size: 20px; }
+[data-skin='map'] .card.row .card-link:hover, [data-skin='map'] .card.compact .card-link:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+[data-skin='map'] .card-link { border-radius: 0; }
+[data-skin='map'] .card.current .card-link { background: color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: inset 2px 0 0 var(--accent); }
+[data-skin='map'] .av { background: var(--surface); color: var(--text); border: 1px solid var(--ink); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px var(--border); font-family: var(--display); }
+[data-skin='map'] .skel { background: var(--surface2); animation: none; opacity: 0.55; border-radius: 0; }
+[data-skin='map'] .rich a, [data-skin='map'] .tlink { color: var(--accent-text); }
+/* The player sits inside a neatline with degree ticks. */
+[data-skin='map'] .player { border-radius: 0; }
+[data-skin='map'] .phost.docked:not(.theater) {
+  padding: 8px; border: 1.5px solid var(--ink);
+  background: linear-gradient(var(--bg), var(--bg)) center / calc(100% - 16px) calc(100% - 16px) no-repeat,
+    repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 8.3333%), repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 16.666%), var(--bg);
+  background-clip: border-box;
+}
+[data-skin='map'] .phost.docked:not(.theater) .player { outline: 1px solid var(--ink); }
+[data-skin='map'] .phost.mini { border: 1px solid var(--ink); border-radius: 0; }
+[data-skin='map'] .switch input:checked { background: var(--accent); }
+[data-skin='map'] kbd { font-family: inherit; border-color: var(--control); background: var(--surface); }
+[data-skin='map'] .pc-meta b, [data-skin='map'] .pc-meta > span:not(.pc-tag) { display: none; }
+[data-skin='map'] .pc-meta { top: auto; bottom: 64px; left: 20px; color: var(--text); }
+.art.map .m0 { fill: var(--bg, #e6dab8); } .art.map .mi { stroke: var(--ink, #3b3226); } .art.map .mg { stroke: var(--ink, #3b3226); stroke-opacity: 0.16; }
+.art.map .w1 { fill: var(--w1, #a8ba8c); } .art.map .w2 { fill: var(--w2, #d9d08c); } .art.map .w3 { fill: var(--w3, #efd0b6); } .art.map .w4 { fill: var(--w4, #adc6ba); } .art.map .w5 { fill: var(--w5, #c8a684); }
+.art.map .mo { fill: var(--accent, #8a2f22); stroke: var(--accent, #8a2f22); } .art.map .mt { fill: var(--ink, #3b3226); } .art.map .mc { fill: var(--surface, #efe6cb); }
+.banner .art.map .mc, .banner .art.map .mc + rect { display: none; }
+@media (max-width: 720px) { [data-skin='map'] .chipbar, [data-skin='map'] .tabs, [data-skin='map'] .tabnav { gap: 18px; } }

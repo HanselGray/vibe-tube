@@ -1,6 +1,7 @@
 web/node_modules/
 web/dist/
 *.log
+/vibetube
 
 # Agent instructions, tooling and working notes stay local.
 CLAUDE.md

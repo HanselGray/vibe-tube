@@ -2,10 +2,10 @@
 // cards and pages share.
 
 import type { Entry } from './api.svelte';
-import type { IconName } from './Icon.svelte';
+import type { IconName } from '../components/Icon.svelte';
 import { href, navigate } from './router.svelte';
 import { enqueue, toggleInList, inList, toSaved, toast, WATCH_LATER, QUEUE, type Saved } from './store.svelte';
-import { player, syncLocalList, shuffleNextList } from './player.svelte';
+import { player, syncLocalList, shuffleNextList } from '../player/player.svelte';
 
 export interface MenuItem { icon: IconName; label: string; run: () => void; danger?: boolean }
 

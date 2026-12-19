@@ -1,6 +1,6 @@
 // Filler thumbnails generated from the video id: no image requests at all.
 // The same id always gets the same hue, pattern and monogram. The markup only carries
-// a hue (--h) and tone classes (t0 background, t1 shape, t2 line); app.css turns those
+// a hue (--h) and tone classes (t0 background, t1 shape, t2 line); styles/base.css turns those
 // into quiet colours for each theme.
 
 function hash(s: string): number {

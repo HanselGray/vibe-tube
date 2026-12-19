@@ -1,5 +1,5 @@
 import { lib, set } from './store.svelte';
-import { pip, toggleFloat, closeFloat } from './pip.svelte';
+import { pip, toggleFloat, closeFloat } from '../player/pip.svelte';
 // Global keyboard shortcuts, matching the real site's set where it makes sense here.
 
 import { route, href, navigate } from './router.svelte';
@@ -7,7 +7,7 @@ import { ui, closeMenu, openDialog } from './ui.svelte';
 import {
   player, togglePlay, seekBy, seek, seekPercent, seekChapter, volumeBy, toggleMute, toggleCaptions, toggleTheater, toggleMini,
   rateBy, playNext, playPrevious, close, pause, cancelCountdown, flash
-} from './player.svelte';
+} from '../player/player.svelte';
 
 export interface KeyHooks { focusSearch(): void; fullscreen(): void }
 
