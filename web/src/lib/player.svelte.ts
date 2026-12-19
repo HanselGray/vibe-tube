@@ -26,6 +26,11 @@ export const player = $state({
   captions: false,
   mini: false,
   fullscreen: false,
+  // These three belong to what is playing, not to the settings: a new video drops the
+  // video loop, a new list drops list loop and shuffle, and closing the player drops all.
+  loop: false,
+  listLoop: false,
+  shuffle: false,
   upNext: null as Entry | null, // autoplay candidate, set by the watch page
   countdown: 0, // seconds left before autoplay moves on (0 = none)
   bezel: '', // short feedback text for keyboard actions ("+10s", "1.5x")
@@ -56,8 +61,9 @@ export function flash(text: string) {
 export function load(id: string, opts: { list?: string; t?: number; video?: Partial<Saved> } = {}) {
   cancelCountdown();
   const same = player.id === id && player.state !== 'idle' && player.state !== 'ended';
+  if (player.id !== id) player.loop = false;
   const known = progressOf(id);
-  player.video = { ...toSaved({ ...known, id }), ...clean(opts.video || {}) } as Saved;
+  player.video = { ...toSaved({ ...hints.get(id), ...known, id }), ...clean(opts.video || {}) } as Saved;
   if (!same || opts.t) {
     const resume = lib.settings.resume && known && known.pos > 10 && (!known.duration || known.pos < known.duration - 15) ? known.pos : 0;
     player.startAt = opts.t || resume;
@@ -74,6 +80,13 @@ export function load(id: string, opts: { list?: string; t?: number; video?: Part
   setList(opts.list || '');
   remember(player.video);
 }
+// What a card knew about its video, so the watch page has a title on the same frame as the click.
+const hints = new Map<string, Saved>();
+export function hint(v: Saved) {
+  hints.delete(v.id);
+  hints.set(v.id, v);
+  if (hints.size > 60) hints.delete(hints.keys().next().value!);
+}
 function clean<T extends object>(o: T): Partial<T> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '')) as Partial<T>;
 }
@@ -85,9 +98,17 @@ export function describe(v: Partial<Saved> & { id: string }) {
   remember(player.video);
 }
 
+let shuffleNext = false;
+/** The list that starts next plays shuffled (the Shuffle button on a playlist page). */
+export const shuffleNextList = () => (shuffleNext = true);
 async function setList(list: string) {
-  if (list === player.list && (isLocalList(list) || player.listItems.length)) return syncLocalList();
+  if (list === player.list && (isLocalList(list) || player.listItems.length)) return void ((shuffleNext = false), syncLocalList());
+  // The same list loading again (its first page failed or is still on the way) keeps its state.
+  const sameList = list === player.list;
   player.list = list;
+  if (!sameList) player.listLoop = false;
+  player.shuffle = shuffleNext || (sameList && player.shuffle);
+  shuffleNext = false;
   player.listTitle = '';
   player.listItems = [];
   player.listError = false;
@@ -128,7 +149,7 @@ export function syncLocalList() {
 export function close() {
   cancelCountdown();
   saveProgress();
-  Object.assign(player, { id: '', video: null, list: '', listItems: [], listTitle: '', state: 'idle', mini: false, time: 0, duration: 0, upNext: null });
+  Object.assign(player, { id: '', video: null, list: '', listItems: [], listTitle: '', state: 'idle', mini: false, time: 0, duration: 0, upNext: null, loop: false, listLoop: false, shuffle: false });
 }
 
 // ---------------------------------------------------------------- next / previous
@@ -137,14 +158,14 @@ function neighbour(step: 1 | -1): Saved | null {
   const items = player.listItems;
   if (!items.length) return null;
   const i = items.findIndex((v) => v.id === player.id);
-  if (step === 1 && lib.settings.shuffle && items.length > 1) {
+  if (step === 1 && player.shuffle && items.length > 1) {
     let j = i;
     while (j === i) j = Math.floor(Math.random() * items.length);
     return items[j];
   }
   const j = i + step;
   if (j >= 0 && j < items.length) return items[j];
-  return step === 1 && lib.settings.loop && items.length ? items[0] : null;
+  return step === 1 && player.listLoop && items.length ? items[0] : null;
 }
 
 export function nextVideo(): { id: string; list: string; video: Partial<Saved> } | null {
@@ -207,7 +228,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 let deadline = 0;
 function onEnded() {
   saveProgress();
-  if (lib.settings.loop && !player.list) return void (seek(0), play());
+  if (player.loop) return void (seek(0), play());
   const inList = !!player.list && !!neighbour(1);
   if (!inList && !(lib.settings.autoplay && nextVideo())) return;
   player.countdown = inList ? 3 : 8;
@@ -217,6 +238,10 @@ function onEnded() {
 }
 export function tickCountdown() {
   if (!player.countdown) return;
+  // Reading the comments with the player scrolled out of view: hold the countdown, as
+  // YouTube does, and start it again when the player is back on screen.
+  const docked = document.querySelector('.phost.docked:not(.away)');
+  if (docked && docked.getBoundingClientRect().bottom < 120 && document.visibilityState === 'visible') return void (deadline = Date.now() + player.countdown * 1000);
   const left = Math.ceil((deadline - Date.now()) / 1000);
   if (left > 0) return void (player.countdown = left);
   cancelCountdown();

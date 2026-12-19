@@ -137,7 +137,15 @@ var resolver = struct {
 	sync.Mutex
 	cache    map[string]*StreamInfo
 	inflight map[string]*resolveCall
-}{cache: map[string]*StreamInfo{}, inflight: map[string]*resolveCall{}}
+	failed   map[string]resolveFailure
+}{cache: map[string]*StreamInfo{}, inflight: map[string]*resolveCall{}, failed: map[string]resolveFailure{}}
+
+const resolveFailTTL = 45 * time.Second
+
+type resolveFailure struct {
+	at  time.Time
+	err error
+}
 
 func fresh(i *StreamInfo) bool {
 	return time.Unix(i.Expires, 0).Add(-resolveMargin).After(time.Now())
@@ -148,6 +156,12 @@ func resolve(ctx context.Context, id string) (*StreamInfo, error) {
 	if i := resolver.cache[id]; i != nil && fresh(i) {
 		resolver.Unlock()
 		return i, nil
+	}
+	// A video that could not be resolved a moment ago will not resolve now. Without
+	// this, each retry by the player costs the whole backend chain again.
+	if f, ok := resolver.failed[id]; ok && time.Since(f.at) < resolveFailTTL {
+		resolver.Unlock()
+		return nil, f.err
 	}
 	call := resolver.inflight[id]
 	if call == nil {
@@ -166,6 +180,16 @@ func resolve(ctx context.Context, id string) (*StreamInfo, error) {
 					}
 				}
 				resolver.cache[id] = call.info
+				delete(resolver.failed, id)
+			} else {
+				for k, f := range resolver.failed {
+					if time.Since(f.at) >= resolveFailTTL {
+						delete(resolver.failed, k)
+					}
+				}
+				if len(resolver.failed) < 2000 {
+					resolver.failed[id] = resolveFailure{time.Now(), call.err}
+				}
 			}
 			delete(resolver.inflight, id)
 			resolver.Unlock()

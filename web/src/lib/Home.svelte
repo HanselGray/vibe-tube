@@ -1,10 +1,11 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { api, Pager, type Entry } from './api.svelte';
-  import { route, href } from './router.svelte';
+  import { api, track, Pager, type Entry } from './api.svelte';
+  import { route, href, keepState, savedState } from './router.svelte';
   import { lib, toEntry, pageTitle } from './store.svelte';
   import Entries from './Entries.svelte';
   import Icon from './Icon.svelte';
+  import ChipBar from './ChipBar.svelte';
 
   // Without an account there is no personal feed to fetch, so "All" is built here:
   // unfinished videos, then picks related to what you watched, then broad topics.
@@ -62,6 +63,7 @@
   const pager = new Pager<Entry>((t) => api.searchMore(t));
   let loading = $state(false);
   let error = $state('');
+  let complete = false; // the current feed has finished loading
   let run = 0;
 
   const chip = $derived(CHIPS.find((c) => c.id === route.chip) ?? CHIPS[0]);
@@ -98,22 +100,31 @@
   $effect(() => {
     const c = chip;
     const mine = ++run;
-    loading = true;
     error = '';
+    const was = untrack(() => savedState<{ chip: string; items: Entry[]; token: string }>('home'));
+    if (was?.items.length && was.chip === c.id) {
+      loading = false;
+      complete = true;
+      return untrack(() => pager.reset([...was.items], was.token));
+    }
+    loading = true;
+    complete = false;
     pager.reset();
-    (c.q ? api.search(c.q, c.filter).then((r) => mine === run && pager.reset(r.items, r.continuation)) : loadAll(mine))
+    track(c.q ? api.search(c.q, c.filter).then((r) => mine === run && pager.reset(r.items, r.continuation)) : loadAll(mine))
       .catch((e) => mine === run && (error = (e as Error).message))
-      .finally(() => mine === run && (loading = false));
+      .finally(() => mine === run && ((loading = false), (complete = !error)));
   });
+  // The "All" feed fills in source by source: a half-built one is not worth keeping.
+  $effect(() => keepState('home', () => complete && { chip: chip.id, items: [...pager.items], token: pager.token }));
 </script>
 
 <svelte:head><title>{pageTitle()}</title></svelte:head>
 
-<nav class="chipbar" aria-label="Topics">
+<ChipBar label="Topics" sticky>
   {#each CHIPS as c (c.id)}
     <a class="chip" class:on={c.id === chip.id} href={href.home(c.id)} data-nav aria-current={c.id === chip.id ? 'page' : undefined}>{c.label}</a>
   {/each}
-</nav>
+</ChipBar>
 <h1 class="sr-only">{chip.id ? chip.label : 'Home'}</h1>
 
 {#if !chip.id}

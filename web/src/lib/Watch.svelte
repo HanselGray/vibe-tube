@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
-  import { api, Pager, fmtTime, type Entry, type WatchInfo } from './api.svelte';
-  import { route, href } from './router.svelte';
+  import { untrack, tick } from 'svelte';
+  import { api, track, Pager, fmtTime, type Entry, type WatchInfo } from './api.svelte';
+  import { route, href, keepState, savedState } from './router.svelte';
   import { lib, set, isSubscribed, toggleSub, inList, toggleInList, toggleDislike, toSaved, toast, LIKED, pageTitle } from './store.svelte';
   import { player, describe, chapters, chaptersFrom, seek, play } from './player.svelte';
   import { openDialog, openMenu, addToQueue } from './ui.svelte';
@@ -16,6 +16,15 @@
   let error = $state('');
   let loading = $state(false);
   let expanded = $state(false);
+  let descEl = $state<HTMLDivElement>();
+  // Closing a long description leaves the page far below it: bring its top back into view.
+  async function showLess() {
+    expanded = false;
+    await tick();
+    const top = descEl?.getBoundingClientRect().top ?? 0;
+    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 56;
+    if (top < header) scrollTo({ top: Math.max(0, scrollY + top - header - 12) });
+  }
   let run = 0;
   const related = new Pager<Entry>((t) => api.more('next', t));
 
@@ -41,11 +50,14 @@
       chapters.list = [];
       player.upNext = null;
     });
-    api.watch(vid)
+    // Back to this video: keep the related list as far as it was loaded.
+    const was = untrack(() => savedState<{ info: WatchInfo; items: Entry[]; token: string }>('watch'));
+    (was?.info.id === vid ? Promise.resolve(was.info) : track(api.watch(vid)))
       .then((w) => {
         if (mine !== run) return;
         info = w;
-        related.reset(w.related, w.relatedMore || '');
+        if (was?.info === w) related.reset([...was.items], was.token);
+        else related.reset(w.related, w.relatedMore || '');
         describe({ id: vid, title: w.title, author: w.author, channelId: w.channelId, duration: w.duration });
         chapters.list = chaptersFrom(w.description || '', w.duration || 0);
         player.upNext = w.related.find((e) => e.kind === 'video' && !e.live) ?? null;
@@ -54,6 +66,8 @@
       .finally(() => mine === run && (loading = false));
   });
 
+  $effect(() => keepState('watch', () => info && { info, items: [...related.items], token: related.token }));
+
   function like() {
     const on = toggleInList(LIKED, saved());
     toast(on ? 'Added to Liked videos' : 'Removed from Liked videos');
@@ -61,7 +75,7 @@
   function moreMenu(e: Event) {
     openMenu(e, [
       { icon: 'queue', label: 'Add to queue', run: () => addToQueue(saved()) },
-      { icon: 'repeat', label: lib.settings.loop ? 'Stop looping' : 'Loop this video', run: () => set('loop', !lib.settings.loop) },
+      { icon: 'repeat', label: player.loop ? 'Stop looping' : 'Loop this video', run: () => (player.loop = !player.loop) },
       { icon: 'history', label: lib.settings.resume ? 'Stop resuming where I left off' : 'Resume where I left off', run: () => set('resume', !lib.settings.resume) },
       { icon: 'keyboard', label: 'Keyboard shortcuts', run: () => openDialog('keys') }
     ]);
@@ -105,7 +119,7 @@
     <div class="msg err"><h3>Could not load the video details</h3><p>{error}</p></div>
   {:else}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="desc" class:expanded onclick={() => !expanded && (expanded = true)}>
+    <div class="desc" class:expanded bind:this={descEl} onclick={() => !expanded && (expanded = true)}>
       <p class="dmeta">
         {#if info?.live}<span class="livepill"><Icon name="live" size={13} /> LIVE</span>{/if}
         {[info?.views, info?.date].filter(Boolean).join('  •  ') || (loading ? 'Loading…' : '')}
@@ -121,7 +135,7 @@
             {/each}
           </ol>
         {/if}
-        <button class="btn link" type="button" aria-expanded={expanded} onclick={(e) => (e.stopPropagation(), (expanded = !expanded))}>{expanded ? 'Show less' : '...more'}</button>
+        <button class="btn link" type="button" aria-expanded={expanded} onclick={(e) => (e.stopPropagation(), expanded ? showLess() : (expanded = true))}>{expanded ? 'Show less' : '...more'}</button>
       {/if}
     </div>
     {#if info?.commentsToken}

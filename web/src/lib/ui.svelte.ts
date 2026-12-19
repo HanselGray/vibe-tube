@@ -4,8 +4,8 @@
 import type { Entry } from './api.svelte';
 import type { IconName } from './Icon.svelte';
 import { href, navigate } from './router.svelte';
-import { enqueue, toggleInList, inList, toSaved, toast, set, WATCH_LATER, QUEUE, lib, type Saved } from './store.svelte';
-import { player, syncLocalList } from './player.svelte';
+import { enqueue, toggleInList, inList, toSaved, toast, WATCH_LATER, QUEUE, type Saved } from './store.svelte';
+import { player, syncLocalList, shuffleNextList } from './player.svelte';
 
 export interface MenuItem { icon: IconName; label: string; run: () => void; danger?: boolean }
 
@@ -23,6 +23,8 @@ export function openMenu(e: Event, items: MenuItem[]) {
   const r = el.getBoundingClientRect();
   ui.menu = { x: r.right, y: r.bottom + 4, items, anchor: el };
 }
+// A menu is placed once, next to its button. When the page moves under it, close it.
+for (const ev of ['scroll', 'resize']) addEventListener(ev, () => ui.menu && (ui.menu = null), { passive: true });
 export function closeMenu() {
   const a = ui.menu?.anchor;
   ui.menu = null;
@@ -64,7 +66,9 @@ export async function copyText(text: string, done = 'Copied to clipboard') {
 
 export const playAll = (listId: string, items: { id: string }[], shuffle = false) => {
   if (!items.length) return;
-  if (shuffle && !lib.settings.shuffle) set('shuffle', true);
+  // The list may be the one already playing (then setList keeps its state) or a new one.
+  if (player.list === listId) player.shuffle = shuffle;
+  if (shuffle) shuffleNextList();
   const first = shuffle ? items[Math.floor(Math.random() * items.length)] : items[0];
   navigate(href.watch(first.id, { list: listId }));
 };

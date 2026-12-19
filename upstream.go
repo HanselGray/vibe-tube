@@ -15,7 +15,9 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -76,9 +78,76 @@ var httpClient = &http.Client{
 	},
 }
 
+// publicIP reports whether an address is on the public internet: not this machine,
+// a private network, a link-local range, carrier-grade NAT or a multicast group.
+func publicIP(ip net.IP) bool {
+	if ip == nil || ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() ||
+		ip.IsInterfaceLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
+		return false
+	}
+	if v4 := ip.To4(); v4 != nil && v4[0] == 100 && v4[1]&0xc0 == 64 { // 100.64.0.0/10
+		return false
+	}
+	return true
+}
+
+// The media address comes from a backend we do not control (a public Piped instance
+// can name any host). mediaClient is the only client that fetches it. Every hop must
+// pass mediaURLOK, and the dialer refuses any address that is not public, which also
+// covers a public name that resolves inward. Behind an outbound proxy the dialer talks
+// to the proxy, so the address check is left to it.
+var mediaViaProxy = os.Getenv("HTTPS_PROXY")+os.Getenv("https_proxy")+os.Getenv("ALL_PROXY")+os.Getenv("all_proxy") != ""
+
+func publicOnly(network, address string, _ syscall.RawConn) error {
+	if mediaViaProxy {
+		return nil
+	}
+	host, _, err := net.SplitHostPort(address)
+	if err != nil || !publicIP(net.ParseIP(host)) {
+		return upstreamf(0, "refusing to fetch media from a non-public address")
+	}
+	return nil
+}
+
+var mediaClient = &http.Client{
+	Transport: &http.Transport{
+		Proxy:                 http.ProxyFromEnvironment,
+		DialContext:           (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second, Control: publicOnly}).DialContext,
+		ForceAttemptHTTP2:     true,
+		MaxIdleConnsPerHost:   8,
+		IdleConnTimeout:       2 * time.Minute,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ResponseHeaderTimeout: 30 * time.Second,
+	},
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 5 {
+			return errors.New("too many redirects")
+		}
+		if err := checkHost(req.URL.String()); err != nil {
+			return err
+		}
+		if !mediaURLOK(req.URL.String()) {
+			return upstreamf(0, "refusing a media redirect to an address this server will not fetch")
+		}
+		return nil
+	},
+}
+
+// openMedia fetches a media address chosen by a backend. See mediaClient.
+func openMedia(ctx context.Context, rawURL string, headers map[string]string) (*http.Response, error) {
+	if !mediaURLOK(rawURL) {
+		return nil, upstreamf(0, "refusing a media address this server will not fetch")
+	}
+	return doRequest(mediaClient, ctx, http.MethodGet, rawURL, headers, nil)
+}
+
 // openURL performs a request and returns the response for any status; the caller
 // closes the body. Only network-level failures are returned as errors.
 func openURL(ctx context.Context, method, rawURL string, headers map[string]string, body []byte) (*http.Response, error) {
+	return doRequest(httpClient, ctx, method, rawURL, headers, body)
+}
+
+func doRequest(client *http.Client, ctx context.Context, method, rawURL string, headers map[string]string, body []byte) (*http.Response, error) {
 	if err := checkHost(rawURL); err != nil {
 		return nil, err
 	}
@@ -93,7 +162,7 @@ func openURL(ctx context.Context, method, rawURL string, headers map[string]stri
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
-	resp, err := httpClient.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		var ue *UpstreamError
 		if errors.As(err, &ue) {

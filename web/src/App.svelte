@@ -5,7 +5,7 @@
   import { pip, closeFloat } from './lib/pip.svelte';
   import Office from './lib/Office.svelte';
   import { player, load, close, nextVideo } from './lib/player.svelte';
-  import { api, warm } from './lib/api.svelte';
+  import { api, warm, busy } from './lib/api.svelte';
   import { installKeys } from './lib/keys';
   import Header from './lib/Header.svelte';
   import Guide from './lib/Guide.svelte';
@@ -69,6 +69,25 @@
     if (next) api.watch(next.id).catch(() => {});
   });
 
+  // The thin bar at the top of the window while a page loads. Loads that finish at once
+  // never show it.
+  let bar = $state<'' | 'run' | 'done'>('');
+  let barTimer: ReturnType<typeof setTimeout> | undefined;
+  let barSince = 0;
+  $effect(() => {
+    const on = busy.n > 0;
+    untrack(() => {
+      clearTimeout(barTimer);
+      if (on) {
+        if (bar !== 'run') barSince = Date.now();
+        bar = 'run';
+      } else if (bar === 'run') {
+        bar = Date.now() - barSince > 150 ? 'done' : '';
+        barTimer = setTimeout(() => (bar = ''), 450);
+      }
+    });
+  });
+
   // Media-key metadata.
   $effect(() => {
     if (!('mediaSession' in navigator)) return;
@@ -78,6 +97,7 @@
 
 <a class="skip" href="#main">Skip to content</a>
 <div class="sr-only" role="status">{announce}</div>
+<div class="loadbar {bar}" aria-hidden="true"></div>
 <Header bind:this={header} />
 <div class="shell" class:watching={route.name === 'watch'} class:rail={!lib.settings.guide}>
   {#if lib.settings.skin === 'office'}<Office />{/if}

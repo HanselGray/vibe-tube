@@ -66,8 +66,10 @@ type itClient struct {
 var innertubeClients = []itClient{
 	{"ANDROID", 2, "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip", J{
 		"clientName": "ANDROID", "clientVersion": "20.10.38", "androidSdkVersion": 34, "hl": "en", "gl": "US"}},
-	{"IOS", 1, "com.google.ios.youtube/19.09.3 (iPhone14,3; U; CPU iOS 15_6 like Mac OS X)", J{
-		"clientName": "IOS", "clientVersion": "19.09.3", "deviceModel": "iPhone14,3", "hl": "en", "gl": "US"}},
+	// 19.09.3 began to get HTTP 400 in December 2026.
+	{"IOS", 1, "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)", J{
+		"clientName": "IOS", "clientVersion": "20.10.4", "deviceMake": "Apple", "deviceModel": "iPhone16,2",
+		"osName": "iPhone", "osVersion": "18.3.2.22D82", "hl": "en", "gl": "US"}},
 }
 
 func innertubePost(ctx context.Context, endpoint string, extra J, c itClient) ([]byte, error) {
@@ -282,8 +284,8 @@ func dataAPISearch(ctx context.Context, q, key string) ([]Item, error) {
 
 const (
 	pipedMaxInstances = 8
-	pipedTimeout      = 6 * time.Second
-	pipedBudget       = 25 * time.Second
+	pipedTimeout      = 4 * time.Second
+	pipedBudget       = 8 * time.Second
 )
 
 var piped struct {
@@ -309,7 +311,7 @@ func pipedInstances(ctx context.Context) []string {
 				var list []J
 				if json.Unmarshal(raw, &list) == nil {
 					for _, d := range list {
-						if u := strings.TrimRight(str(d["api_url"]), "/"); strings.HasPrefix(u, "http") {
+						if u := strings.TrimRight(str(d["api_url"]), "/"); strings.HasPrefix(u, "https://") {
 							piped.urls = append(piped.urls, u)
 						}
 					}

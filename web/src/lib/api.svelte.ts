@@ -1,5 +1,7 @@
 // Server API client: typed fetchers, small promise caches, and a pager for endless lists.
 
+import { untrack } from 'svelte';
+
 export interface Entry {
   kind: 'video' | 'short' | 'channel' | 'playlist';
   id: string;
@@ -73,6 +75,16 @@ function cached<T>(key: string, ttl: number, fn: () => Promise<T>): Promise<T> {
   return p;
 }
 const MIN = 60_000;
+
+/** Page loads in flight: drives the thin bar under the header. Prefetches do not count. */
+export const busy = $state({ n: 0 });
+export function track<T>(p: Promise<T>): Promise<T> {
+  // Pages call this from inside an effect: counting must not make that effect depend on the counter.
+  untrack(() => busy.n++);
+  const done = () => void busy.n--;
+  p.then(done, done);
+  return p;
+}
 
 // Ask the server to open its upstream connections, at most once every 30 seconds.
 let warmed = 0;

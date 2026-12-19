@@ -1,8 +1,9 @@
 <script lang="ts">
   // One list entry: a video, a Short, a channel or a playlist, in grid or row layout.
   import { api, metaLine, type Entry } from './api.svelte';
-  import { href, route } from './router.svelte';
-  import { isSubscribed, toggleSub, toast } from './store.svelte';
+  import { href, route, navigate } from './router.svelte';
+  import { isSubscribed, toggleSub, toast, toSaved } from './store.svelte';
+  import { hint } from './player.svelte';
   import { openMenu, videoMenu, type MenuItem } from './ui.svelte';
   import Thumb from './Thumb.svelte';
   import Avatar from './Avatar.svelte';
@@ -25,6 +26,7 @@
   // A press or keyboard focus fetches at once: the click follows within a moment.
   function warmUp(wait = 90) {
     if (!isVideo) return;
+    if (!wait) hint(toSaved(e));
     clearTimeout(warm);
     warm = setTimeout(() => {
       api.watch(e.id).catch(() => {});
@@ -34,7 +36,7 @@
 </script>
 
 {#if e.kind === 'channel'}
-  <div class="chan {layout}">
+  <div class="chan {layout}" data-k={e.kind + e.id}>
     <a class="chan-link" href={link} data-nav>
       <Avatar id={e.id} title={e.title} size={layout === 'grid' ? 96 : 112} />
       <span class="chan-info">
@@ -48,7 +50,7 @@
     </button>
   </div>
 {:else}
-  <div class="card {layout}" class:current class:short={e.kind === 'short'}>
+  <div class="card {layout}" class:current class:short={e.kind === 'short'} data-k={e.kind + e.id}>
     <a class="card-link" href={link} data-nav onpointerenter={() => warmUp()} onpointerleave={() => clearTimeout(warm)} onpointerdown={() => warmUp(0)} onfocus={() => warmUp(0)} aria-current={current ? 'true' : undefined}>
       {#if index > 0}<span class="idx">{current ? '▶' : index}</span>{/if}
       <Thumb id={e.kind === 'playlist' ? e.firstVideo || e.id : e.id} title={e.title} duration={e.duration} live={e.live}
@@ -56,7 +58,11 @@
       <span class="cinfo">
         <span class="ctitle">{e.title}</span>
         {#if layout !== 'grid'}
-          {#if e.author}<span class="cauthor">{e.author}{#if e.verified}<span class="vmark"><Icon name="verified" size={12} /><span class="sr-only">Verified</span></span>{/if}</span>{/if}
+          {#if e.author}
+            <!-- In a results row the channel name opens the channel, as on YouTube. It sits inside the video's link, so it is a click target, not a second link. -->
+            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+            <span class="cauthor" class:golink={layout === 'row' && !!e.channelId} onclick={(ev) => layout === 'row' && e.channelId && (ev.preventDefault(), ev.ctrlKey || ev.metaKey || ev.shiftKey ? window.open(href.channel(e.channelId), '_blank', 'noopener') : navigate(href.channel(e.channelId)))}>{e.author}{#if e.verified}<span class="vmark"><Icon name="verified" size={12} /><span class="sr-only">Verified</span></span>{/if}</span>
+          {/if}
           <span class="cmeta">{e.kind === 'playlist' ? 'Playlist' : metaLine(e)}</span>
           {#if desc && e.desc}<span class="cdesc">{e.desc}</span>{/if}
         {/if}

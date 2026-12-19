@@ -23,6 +23,7 @@ youtube-nocookie.com). Upstreams: youtubei.googleapis.com, *.googlevideo.com, Pi
 import gzip
 import hmac
 import http.client
+import ipaddress
 import json
 import os
 import re
@@ -127,19 +128,70 @@ class _GuardedRedirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-_opener = urllib.request.build_opener(_GuardedRedirects)
+def _check_media_url(url):
+    """A media address comes from a backend we do not control: a public Piped
+    instance can name any host. Fetch it only over https and only from public
+    addresses, so the relay cannot be pointed at this machine or its network.
+
+    The name is resolved here and again when urllib connects. A host that changes
+    its answer between the two could still get through. The relay has no cheap way
+    to pin the address with urllib, so do not run it next to services that trust
+    the local network.
+    """
+    _check_host(url)
+    u = urllib.parse.urlsplit(url)
+    if u.scheme != "https" or not u.hostname:
+        raise ForbiddenHostError("refusing a media address that is not https")
+    try:
+        infos = socket.getaddrinfo(u.hostname, u.port or 443, type=socket.SOCK_STREAM)
+    except OSError:
+        raise UpstreamError("could not look up the media host") from None
+    for info in infos:
+        try:
+            ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        except ValueError:
+            raise ForbiddenHostError("refusing a media address that does not parse") from None
+        mapped = getattr(ip, "ipv4_mapped", None)
+        if not (mapped or ip).is_global:
+            raise ForbiddenHostError("refusing to fetch media from a non-public address")
 
 
-def open_url(url, *, method="GET", headers=None, body=None, timeout=15):
+class _MediaRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _check_media_url(urllib.parse.urljoin(req.full_url, newurl))
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _make_opener(redirects, allow_http):
+    # Built by hand: build_opener() would add the file:, ftp: and data: handlers.
+    o = urllib.request.OpenerDirector()
+    handlers = [urllib.request.ProxyHandler(), urllib.request.UnknownHandler(), urllib.request.HTTPSHandler(),
+                urllib.request.HTTPDefaultErrorHandler(), redirects(), urllib.request.HTTPErrorProcessor()]
+    if allow_http:
+        handlers.append(urllib.request.HTTPHandler())  # a PIPED_API on plain http is the operator's choice
+    for h in handlers:
+        o.add_handler(h)
+    return o
+
+
+_opener = _make_opener(_GuardedRedirects, True)
+_media_opener = _make_opener(_MediaRedirects, False)
+
+
+def open_url(url, *, method="GET", headers=None, body=None, timeout=15, media=False):
     """Open a URL and return the (streaming) response. Raises UpstreamError.
 
     HTTP error statuses are raised as UpstreamError with .status set, except that
     the relay wants the raw HTTPError, so it is attached as .http_error.
+    media=True is for an address a backend chose: see _check_media_url.
     """
-    _check_host(url)
+    if media:
+        _check_media_url(url)
+    else:
+        _check_host(url)
     req = urllib.request.Request(url, data=body, method=method, headers=headers or {})
     try:
-        return _opener.open(req, timeout=timeout)
+        return (_media_opener if media else _opener).open(req, timeout=timeout)
     except urllib.error.HTTPError as e:
         err = UpstreamError(f"HTTP {e.code}", status=e.code)
         err.http_error = e
@@ -252,7 +304,7 @@ def piped_instances():
                         _instance_list["urls"] = [
                             str(d["api_url"]).rstrip("/")
                             for d in data
-                            if isinstance(d, dict) and str(d.get("api_url", "")).startswith("http")
+                            if isinstance(d, dict) and str(d.get("api_url", "")).startswith("https://")
                         ]
                 except UpstreamError as e:
                     warn(f"piped instance list failed: {reason_of(e)}")
@@ -422,8 +474,14 @@ def resolve(video_id):
                 errors.append(f"{name}: {msg}")
                 continue
             with _resolve_lock:
+                # Signed addresses expire: drop the stale ones so the cache stays small.
+                for k in [k for k, v in _resolve_cache.items() if not _fresh(v)]:
+                    del _resolve_cache[k]
                 _resolve_cache[video_id] = info
+                _resolve_id_locks.pop(video_id, None)
             return info
+        with _resolve_lock:
+            _resolve_id_locks.pop(video_id, None)
         raise ApiError(502, "Could not resolve video. " + "; ".join(errors))
 
 
@@ -460,6 +518,7 @@ def relay_token():
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "VibeTubeRelay"
+    timeout = 30  # a client that stops sending or reading does not hold a thread for ever
 
     def log_message(self, fmt, *args):
         # Path only (no query string), never headers: the token cannot end up in logs.
@@ -543,7 +602,7 @@ class Handler(BaseHTTPRequestHandler):
             if range_hdr:
                 headers["Range"] = range_hdr
             try:
-                return open_url(info["url"], headers=headers, timeout=20)
+                return open_url(info["url"], headers=headers, timeout=20, media=True)
             except UpstreamError as e:
                 last = e
                 he = getattr(e, "http_error", None)
@@ -615,6 +674,9 @@ def main():
     host = os.environ.get("RELAY_HOST", "0.0.0.0")
     port = int(os.environ.get("RELAY_PORT", "8800"))
     srv = Server((host, port), Handler)
+    if not relay_token() and host not in ("127.0.0.1", "::1", "localhost"):
+        warn(f"WARNING: listening on {host} with no RELAY_TOKEN. Anyone who can reach this port can stream through it. "
+             "Set RELAY_TOKEN here and STREAM_RELAY_TOKEN on the server.")
     print(f"VibeTube relay on http://{host}:{port}" + (" (token required)" if relay_token() else " (no token: open relay)"), flush=True)
     try:
         srv.serve_forever()

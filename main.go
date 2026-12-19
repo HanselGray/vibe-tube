@@ -372,7 +372,14 @@ func handleStream(w http.ResponseWriter, r *http.Request) {
 	defer resp.Body.Close()
 
 	h := w.Header()
-	h.Set("Content-Type", firstNonEmpty(resp.Header.Get("Content-Type"), "video/mp4"))
+	// The upstream's type is passed on only when it is media. Anything else (a web page
+	// from a misbehaving fallback host) must not be served from this origin as itself.
+	ct := resp.Header.Get("Content-Type")
+	if !strings.HasPrefix(ct, "video/") && !strings.HasPrefix(ct, "audio/") {
+		ct = "video/mp4"
+	}
+	h.Set("Content-Type", ct)
+	h.Set("Content-Disposition", "inline; filename=video.mp4")
 	for _, k := range []string{"Content-Length", "Content-Range"} {
 		if v := resp.Header.Get(k); v != "" {
 			h.Set(k, v)
@@ -405,7 +412,7 @@ func openUpstream(r *http.Request, id string) (*http.Response, error) {
 		if !mediaURLOK(info.URL) {
 			return nil, &APIError{http.StatusBadGateway, "The backend returned a media address this server will not fetch."}
 		}
-		resp, err := openURL(r.Context(), http.MethodGet, info.URL, hdr, nil)
+		resp, err := openMedia(r.Context(), info.URL, hdr)
 		if err != nil {
 			return nil, &APIError{http.StatusBadGateway, "Could not reach the video CDN (" + err.Error() + ")."}
 		}
@@ -592,8 +599,9 @@ func mediaURLOK(raw string) bool {
 		return false
 	}
 	if ip := net.ParseIP(host); ip != nil {
-		return !(ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified())
+		return publicIP(ip)
 	}
+	// A name is checked again when it is dialed (publicOnly in upstream.go).
 	return true
 }
 

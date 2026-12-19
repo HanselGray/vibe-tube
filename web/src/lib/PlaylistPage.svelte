@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { api, Pager, type Entry, type Playlist } from './api.svelte';
-  import { route, href, navigate } from './router.svelte';
+  import { untrack } from 'svelte';
+  import { api, track, Pager, type Entry, type Playlist } from './api.svelte';
+  import { route, href, navigate, keepState, savedState } from './router.svelte';
   import { isLocalList, listById, toggleInList, moveInList, deleteList, renameList, createList, toEntry, toSaved, toast, WATCH_LATER, LIKED, pageTitle, art } from './store.svelte';
   import { playAll, type MenuItem } from './ui.svelte';
   import Entries from './Entries.svelte';
@@ -26,12 +27,20 @@
     error = '';
     pager.reset();
     if (isLocalList(pid)) return void (loading = false);
+    const was = untrack(() => savedState<{ remote: Playlist; items: Entry[]; token: string }>('playlist'));
+    if (was?.remote?.id === pid) {
+      loading = false;
+      remote = was.remote;
+      return untrack(() => pager.reset([...was.items], was.token));
+    }
     loading = true;
-    api.playlist(pid)
+    track(api.playlist(pid))
       .then((p) => mine === run && ((remote = p), pager.reset(p.items, p.continuation || '')))
       .catch((e) => mine === run && (error = (e as Error).message))
       .finally(() => mine === run && (loading = false));
   });
+
+  $effect(() => keepState('playlist', () => remote && !loading && { remote, items: [...pager.items], token: pager.token }));
 
   function extra(e: Entry, i: number): MenuItem[] {
     if (!local) return [];

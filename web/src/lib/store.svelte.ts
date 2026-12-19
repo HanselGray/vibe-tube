@@ -32,7 +32,7 @@ const defaults = {
   searches: [] as string[],
   settings: {
     autoplay: true, theater: false, volume: 100, muted: false, rate: 1, guide: true,
-    theme: 'auto' as 'auto' | 'dark' | 'light', pauseHistory: false, loop: false, shuffle: false, resume: true, shortcuts: true, skin: '' as Skin, audio: false
+    theme: 'auto' as 'auto' | 'dark' | 'light', pauseHistory: false, resume: true, shortcuts: true, skin: '' as Skin, audio: false
   }
 };
 export type Skin = '' | 'office' | 'map';

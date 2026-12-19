@@ -1,6 +1,6 @@
 <script lang="ts">
   import { api, warm } from './api.svelte';
-  import { route, href, navigate, linkFromText } from './router.svelte';
+  import { route, href, navigate, linkFromText, toTop } from './router.svelte';
   import { lib, set, setSkin, applyTheme, rememberSearch, forgetSearch, WORKBOOK, type Skin } from './store.svelte';
   import { ui, openDialog, openMenu } from './ui.svelte';
   import Logo from './Logo.svelte';
@@ -25,10 +25,11 @@
     return [...recent.map((s) => ({ s, recent: true })), ...remote.filter((s) => !seen.has(s.toLowerCase())).map((s) => ({ s, recent: false }))].slice(0, 12);
   });
 
-  // Follow the URL (back/forward, chips) unless the user is typing.
+  // On a results page the box follows the URL (back/forward, chips) unless the user is
+  // typing. Elsewhere it keeps the last search, as YouTube's does.
   $effect(() => {
     const q = route.q;
-    if (document.activeElement !== input) text = typed = q;
+    if (route.name === 'results' && document.activeElement !== input) text = typed = q;
   });
 
   // Fetch results ahead of the Enter key or the click, so the results page opens with
@@ -68,13 +69,16 @@
     active = -1;
     clearTimeout(ahead);
     const link = linkFromText(q);
+    // Focus leaves the box, so the shortcuts work on the page that opens.
+    input?.blur();
     if (link) {
       text = typed = '';
       return navigate(link);
     }
     text = typed = q;
     rememberSearch(q);
-    navigate(href.search(q));
+    if (href.search(q) === location.pathname + location.search) toTop();
+    else navigate(href.search(q));
   }
 
   function onkeydown(e: KeyboardEvent) {
@@ -88,11 +92,12 @@
       prefetch(text, 150);
     } else if (e.key === 'Escape') {
       // First Escape closes the list and keeps focus; the next one leaves the box.
+      // Always handled here: left alone, a search field clears itself on Escape.
+      e.preventDefault();
       if (open && options.length) {
-        e.preventDefault();
         open = false;
         active = -1;
-      }
+      } else input?.blur();
     } else if (e.key === 'Delete' && open && active >= 0 && options[active]?.recent) {
       e.preventDefault();
       forgetSearch(options[active].s);

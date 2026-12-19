@@ -1,7 +1,7 @@
 <script lang="ts">
   // The playlist / queue panel beside the player.
   import { href } from './router.svelte';
-  import { lib, set, isLocalList, toggleInList, dequeue, clearQueue, moveInList, QUEUE, toEntry, toast } from './store.svelte';
+  import { isLocalList, toggleInList, dequeue, clearQueue, moveInList, QUEUE, toEntry, toast } from './store.svelte';
   import { player, syncLocalList } from './player.svelte';
   import type { MenuItem } from './ui.svelte';
   import Card from './Card.svelte';
@@ -38,8 +38,8 @@
       {:else}<a href={href.playlist(player.list)} data-nav><b>{player.listTitle || 'Playlist'}</b></a>{/if}
       <span class="cmeta">{index >= 0 ? `${index + 1} / ` : ''}{player.listItems.length}</span>
     </div>
-    <button class="ibtn" class:on={lib.settings.loop} type="button" aria-pressed={lib.settings.loop} aria-label="Loop playlist" title="Loop" onclick={() => set('loop', !lib.settings.loop)}><Icon name="repeat" size={19} /></button>
-    <button class="ibtn" class:on={lib.settings.shuffle} type="button" aria-pressed={lib.settings.shuffle} aria-label="Shuffle playlist" title="Shuffle" onclick={() => set('shuffle', !lib.settings.shuffle)}><Icon name="shuffle" size={19} /></button>
+    <button class="ibtn" class:on={player.listLoop} type="button" aria-pressed={player.listLoop} aria-label="Loop playlist" title="Loop playlist" onclick={() => (player.listLoop = !player.listLoop)}><Icon name="repeat" size={19} /></button>
+    <button class="ibtn" class:on={player.shuffle} type="button" aria-pressed={player.shuffle} aria-label="Shuffle playlist" title="Shuffle playlist" onclick={() => (player.shuffle = !player.shuffle)}><Icon name="shuffle" size={19} /></button>
     {#if player.list === QUEUE}
       <button class="ibtn" type="button" aria-label="Clear queue" title="Clear queue" onclick={() => (clearQueue(), syncLocalList(), toast('Queue cleared'))}><Icon name="trash" size={19} /></button>
     {/if}

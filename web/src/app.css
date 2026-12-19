@@ -18,6 +18,7 @@
   --accent-text: var(--accent);
   --guide-w: 240px;
   --rail-w: 72px;
+  --sticky-top: var(--header-h); /* where bars that stick under the header stop */
   --bottom-bar: 0px; /* height of fixed bars at the bottom (office mode) */
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   /* thumbnail tones, mixed from each thumbnail's own hue (--h) */
@@ -42,7 +43,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; scroll-padding-top: calc(var(--header-h) + 12px); scroll-padding-bottom: 16px; }
 body {
-  margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden;
+  margin: 0; padding-top: var(--header-h); background: var(--bg); color: var(--text); overflow-x: hidden;
   font: 15px/1.45 var(--font);
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
@@ -63,8 +64,10 @@ kbd { font: 600 12px/1 ui-monospace, monospace; padding: 3px 6px; border: 1px so
 .mark-play { fill: var(--bg); }
 
 /* ---------------------------------------------------------------- header */
+/* Fixed, not sticky: a sticky header sits inside the scroll padding, so every keystroke in
+   the search box scrolled the page up to "reveal" the caret. */
 header.top {
-  position: sticky; top: 0; z-index: 30; height: var(--header-h);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: var(--header-h);
   display: flex; align-items: center; gap: 10px; padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
   background: color-mix(in srgb, var(--bg) 84%, transparent);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
@@ -106,6 +109,13 @@ form.search:focus-within .khint { opacity: 0; }
 }
 .avatar:hover { background: var(--surface2); }
 .avatar span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; }
+
+/* The page-load bar, above everything at the top edge of the window. */
+.loadbar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; background: var(--accent); transform-origin: left; transform: scaleX(0); opacity: 0; pointer-events: none; }
+.loadbar.run { animation: loadrun 6s 0.12s cubic-bezier(0.1, 0.7, 0.2, 1) both; }
+.loadbar.done { animation: loaddone 0.4s ease-out both; }
+@keyframes loadrun { from { transform: scaleX(0); opacity: 1; } to { transform: scaleX(0.9); opacity: 1; } }
+@keyframes loaddone { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(1); opacity: 0; } }
 
 /* ---------------------------------------------------------------- shell + guide */
 .shell { display: flex; align-items: flex-start; }
@@ -165,6 +175,17 @@ main {
 
 .chipbar { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 4px 0; overflow-x: auto; scrollbar-width: none; }
 .chipbar::-webkit-scrollbar { display: none; }
+.chipwrap { position: relative; margin: 0 0 16px; }
+.chipwrap > .chipbar.chipbar { margin: 0; }
+/* The sticky bar reaches across the page's side padding, so nothing shows beside it while cards pass under. */
+.chipwrap.sticky { position: sticky; top: var(--sticky-top); z-index: 20; margin: -12px -20px 12px; padding: 8px 20px; background: var(--bg); }
+.chipwrap.sticky .chip-arrow.l { left: 20px; }
+.chipwrap.sticky .chip-arrow.r { right: 20px; }
+.chip-arrow { position: absolute; top: 50%; translate: 0 -50%; z-index: 1; width: 34px; height: 34px; background: var(--bg); box-shadow: 0 0 10px 10px var(--bg); }
+.chip-arrow:hover { background: var(--surface2); }
+.chip-arrow.l { left: 0; }
+.chip-arrow.r { right: 0; }
+@media (hover: none) { .chip-arrow { display: none; } }
 .chip {
   flex: none; padding: 6px 14px; border-radius: 10px; font-size: 14px; font-weight: 650; border: 0;
   background: var(--surface2); transition: background 0.15s, transform 0.1s;
@@ -234,6 +255,8 @@ h2.section .ic { color: var(--muted); }
 .cbyline { padding: 3px 36px 0 2px; display: grid; }
 .cauthor { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; width: fit-content; max-width: 100%; }
 a.cauthor:hover { color: var(--text); }
+.cauthor.golink { position: relative; z-index: 1; cursor: pointer; }
+.cauthor.golink:hover { color: var(--text); }
 .cdesc { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .cmenu { position: absolute; right: -4px; bottom: -2px; width: 34px; height: 34px; opacity: 0; transition: opacity 0.12s; }
 .card.grid .cmenu { top: calc((100% - 78px)); bottom: auto; }
@@ -417,6 +440,8 @@ a.oname:hover { color: var(--accent); }
 .dialog { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: 0 30px 90px -20px rgba(0, 0, 0, 0.8); }
 .dialog.wide { width: min(760px, calc(100vw - 24px)); }
 .dialog[open] { display: grid; gap: 16px; animation: pop 0.14s var(--ease); }
+/* The page behind an open dialog does not scroll. */
+:root:has(dialog[open]) { overflow: hidden; }
 .dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 .dialog header { display: flex; align-items: center; justify-content: space-between; }
 .dialog h2 { font-size: 19px; font-weight: 650; }
@@ -449,6 +474,9 @@ a.oname:hover { color: var(--accent); }
   header.top, .ghd { gap: 6px; padding: 0 8px; }
   .logo span, .khint, .mode, .hide-s { display: none; }
   main { padding: 10px 12px 64px; }
+  .chipwrap.sticky { margin: -10px -12px 10px; padding: 6px 12px; }
+  .chipwrap.sticky .chip-arrow.l { left: 12px; }
+  .chipwrap.sticky .chip-arrow.r { right: 12px; }
   main.watch { padding-top: 0; }
   main.watch > .phost.docked { margin: 0 -12px; position: sticky; top: var(--header-h); z-index: 20; }
   main.watch > .phost.docked .player { border-radius: 0; }
@@ -497,7 +525,7 @@ a.oname:hover { color: var(--accent); }
 .pctl .ibtn:hover { background: rgba(255, 255, 255, 0.16); }
 .pctl .ibtn.on { color: #fff; background: rgba(255, 255, 255, 0.24); }
 .pctl :focus-visible { outline-color: #fff; }
-.pc-time { margin: 0 8px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-time { border: 0; background: none; padding: 0; color: inherit; margin: 0 8px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc-sp { flex: 1; }
 /* The bar fades out while the video plays and nothing moves; keyboard focus keeps it up. */
 .pctl { transition: opacity 0.18s; }
@@ -523,11 +551,17 @@ a.oname:hover { color: var(--accent); }
 .pc-seek::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, #fff var(--p, 0%), rgba(255, 255, 255, 0.32) var(--p, 0%)); }
 .pc-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -4px; border-radius: 50%; background: #fff; border: 0; }
 .pc-seek::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 0; }
+.pc-bar { position: relative; display: grid; }
+.pc-tip { position: absolute; bottom: 19px; translate: -50% 0; display: grid; justify-items: center; gap: 1px; max-width: 220px; padding: 3px 8px; border-radius: 6px; background: rgba(20, 20, 22, 0.94); color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.pc-tip b { max-width: 204px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.pc-bar:hover .pc-seek::-webkit-slider-runnable-track { height: 5px; }
+.pc-bar:hover .pc-seek::-moz-range-track { height: 5px; }
+.pc-bar:hover .pc-seek::-webkit-slider-thumb { width: 13px; height: 13px; }
 .phost.mini .pc-meta { top: 10px; left: 12px; right: 12px; }
 .phost.mini .pc-meta b, .phost.mini .pc-meta > span:not(.pc-tag) { display: none; }
 
 /* The floating window: the player fills it, and the controls appear on hover or when paused. */
-body.float { margin: 0; overflow: hidden; background: #000; }
+body.float { margin: 0; padding: 0; overflow: hidden; background: #000; }
 html:has(body.float) { scrollbar-gutter: auto; overflow: hidden; background: #000; }
 .phost.float { position: fixed; inset: 0; }
 .phost.float .player { height: 100%; aspect-ratio: auto; border-radius: 0; }
@@ -541,7 +575,7 @@ html:has(body.float) { scrollbar-gutter: auto; overflow: hidden; background: #00
   --bg: #ffffff; --surface: #ffffff; --surface2: #f3f3f3; --border: #d4d4d4; --text: #1f1f1f; --muted: #5c5c5c;
   --accent: #107c41; --accent-text: #0e6b38; --control: #8a8a8a; --toast-link: #8fe0b0; --radius: 0px;
   --xl-bar: #107c41; --xl-bar-text: #ffffff; --xl-line: #e3e3e3; --xl-head: #f5f5f5; --xl-head-text: #555555;
-  --xl-top: 44px; --header-h: 72px; --bottom-bar: 50px; --gutter: 36px; --colw: 88px; --rowh: 22px;
+  --xl-top: 44px; --header-h: 72px; --sticky-top: calc(var(--header-h) + var(--rowh)); --bottom-bar: 50px; --gutter: 36px; --colw: 88px; --rowh: 22px;
   --font: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
 }
 :root[data-skin='office'][data-theme='dark'] {
@@ -550,7 +584,7 @@ html:has(body.float) { scrollbar-gutter: auto; overflow: hidden; background: #00
   --xl-bar: #0f3d24; --xl-line: #303030; --xl-head: #262626; --xl-head-text: #a6a6a6;
 }
 [data-skin='office'] body { font-size: 14px; }
-[data-skin='office'] header.top { height: var(--xl-top); margin-bottom: calc(var(--header-h) - var(--xl-top)); background: var(--xl-bar); color: var(--xl-bar-text); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-skin='office'] header.top { height: var(--xl-top); background: var(--xl-bar); color: var(--xl-bar-text); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 [data-skin='office'] header.top .ibtn { color: var(--xl-bar-text); border-radius: 2px; width: 34px; height: 34px; }
 [data-skin='office'] header.top .ibtn:hover, [data-skin='office'] header.top .avatar:hover { background: rgba(255, 255, 255, 0.16); }
 [data-skin='office'] header.top :focus-visible { outline-color: #fff; }
@@ -618,7 +652,13 @@ html:has(body.float) { scrollbar-gutter: auto; overflow: hidden; background: #00
 [data-skin='office'] .btn.primary, [data-skin='office'] .btn.sub:not(.on), [data-skin='office'] .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 [data-skin='office'][data-theme='dark'] :is(.btn.primary, .btn.sub:not(.on), .chip.on) { color: #0b1f14; }
 [data-skin='office'] .btn.link, [data-skin='office'] .btn.ghost { border-color: transparent; background: none; }
-[data-skin='office'] .chipbar { margin-bottom: var(--rowh); }
+[data-skin='office'] .chipbar, [data-skin='office'] .chipwrap { margin-bottom: var(--rowh); }
+[data-skin='office'] .loadbar { background: #fff; }
+/* The workbook name and tag leave too little room for the search box on a narrow window. */
+@media (max-width: 900px) { [data-skin='office'] .tlp, [data-skin='office'] .mode { display: none; } }
+[data-skin='office'] .chipwrap.sticky { margin: 0 0 var(--rowh); padding: 6px 0; }
+[data-skin='office'] .chipwrap.sticky .chip-arrow.l { left: 0; }
+[data-skin='office'] .chipwrap.sticky .chip-arrow.r { right: 0; }
 [data-skin='office'] :is(.desc, .filters, .settings, .lpanel, .plhead, .comments, .msg) { background: var(--surface); border: 1px solid var(--border); }
 [data-skin='office'] .comments { padding: 12px; }
 [data-skin='office'] :is(h2.section, .pagehead h1, .wtitle, .side-head, .qotd) { background: var(--bg); width: fit-content; max-width: 100%; padding-right: 10px; }

@@ -1,9 +1,11 @@
 <script lang="ts">
   import { pageTitle } from './store.svelte';
-  import { api, Pager, type Entry } from './api.svelte';
-  import { route, href, navigate } from './router.svelte';
+  import { untrack } from 'svelte';
+  import { api, track, Pager, type Entry } from './api.svelte';
+  import { route, href, navigate, keepState, savedState } from './router.svelte';
   import Entries from './Entries.svelte';
   import Icon from './Icon.svelte';
+  import ChipBar from './ChipBar.svelte';
 
   const GROUPS: { title: string; options: [string, string][] }[] = [
     { title: 'Type', options: [['video', 'Videos'], ['short', 'Shorts'], ['channel', 'Channels'], ['playlist', 'Playlists'], ['movie', 'Movies']] },
@@ -34,30 +36,39 @@
     const mine = ++run;
     loading = true;
     error = '';
-    api.search(route.q, route.filter)
+    track(api.search(route.q, route.filter))
       .then((r) => mine === run && pager.reset(r.items, r.continuation))
       .catch((e) => mine === run && (pager.reset(), (error = (e as Error).message)))
       .finally(() => mine === run && (loading = false));
   }
   $effect(() => {
     void [route.q, route.filter];
+    // Back to this search: show the results that were loaded, not the first page again.
+    const was = untrack(() => savedState<{ items: Entry[]; token: string }>('results'));
+    if (was?.items.length) {
+      run++;
+      error = '';
+      loading = false;
+      return untrack(() => pager.reset([...was.items], was.token));
+    }
     pager.reset();
-    load();
+    untrack(load);
   });
+  $effect(() => keepState('results', () => !loading && !error && { items: [...pager.items], token: pager.token }));
 </script>
 
 <svelte:head><title>{pageTitle(route.q)}</title></svelte:head>
 
 <div class="results">
   <h1 class="sr-only">Search results for {route.q}</h1>
-  <div class="chipbar">
+  <ChipBar>
     {#each QUICK as [tok, label]}
       <a class="chip" class:on={tok ? tokens.includes(tok) : !tokens.length} aria-current={(tok ? tokens.includes(tok) : !tokens.length) ? 'true' : undefined} href={href.search(route.q, tok ? withToken(tok) : '')} data-nav>{label}</a>
     {/each}
     <button class="btn ghost" type="button" aria-expanded={showFilters} aria-controls="filters" onclick={() => (showFilters = !showFilters)}>
       <Icon name="filter" size={18} /> Filters{tokens.length ? ` (${tokens.length})` : ''}
     </button>
-  </div>
+  </ChipBar>
   {#if showFilters}
     <div class="filters" id="filters">
       {#each GROUPS as g}

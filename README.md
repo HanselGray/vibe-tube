@@ -23,6 +23,10 @@ Search results, watch pages, channels and playlists come from `youtubei.googleap
 
 Adding `?mode=stream` to a URL plays a muxed mp4 through the server's `/stream` endpoint instead of the embed. This is a fallback. It bypasses the terms of YouTube's embedded player, so keep it to private testing.
 
+Stream mode works for few videos today. YouTube offers most videos only as separate picture and sound files, and its CDN stops a download after about the first minute unless the request carries an attestation token that this app cannot produce. When the stream fails, the player switches to the embed and says so under the video.
+
+If you run `relay.py` on another machine, set `RELAY_TOKEN` there and `STREAM_RELAY_TOKEN` here, and put TLS in front of it. Without a token, anyone who can reach its port can stream through it.
+
 **Stream mode is still buggy.** It fails on many videos with "No muxed (video+audio) mp4 is available", and it plays at 360p when it works. Use the embed for normal viewing. Playing the separate video and audio tracks together is planned and not built yet.
 
 ## Run it

@@ -82,7 +82,79 @@ function read() {
   if (r.name !== 'watch') lastPage = location.pathname + location.search;
 }
 read();
-addEventListener('popstate', read);
+
+// ---- history entries. Each one has a key, and under that key we keep where the page
+// was scrolled to and what it had loaded, so Back shows the page as it was left.
+history.scrollRestoration = 'manual';
+type Anchor = { k: string; off: number } | null;
+interface Left { y: number; anchor: Anchor; snap: Record<string, unknown> }
+const left = new Map<string, Left>();
+const keepers = new Set<(snap: Record<string, unknown>) => void>();
+let keySeq = 0;
+const newKey = () => Date.now().toString(36) + '-' + (keySeq++).toString(36);
+let currentKey: string = history.state?.key || newKey();
+if (!history.state?.key) history.replaceState({ depth: history.state?.depth ?? 0, key: currentKey }, '');
+
+/** A page registers what it wants back when the user returns to this history entry. */
+export function keepState(name: string, save: () => unknown) {
+  const k = (snap: Record<string, unknown>) => void (snap[name] = save());
+  keepers.add(k);
+  return () => void keepers.delete(k);
+}
+/** What the page saved the last time the user left the current history entry. */
+export const savedState = <T,>(name: string) => left.get(currentKey)?.snap[name] as T | undefined;
+
+const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 56;
+/** The first list item under the header. Its place survives a re-render better than a pixel offset does. */
+function findAnchor(): Anchor {
+  const top = headerH();
+  for (const el of document.querySelectorAll<HTMLElement>('main [data-k]')) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > top + 1 && r.height) return r.top < innerHeight ? { k: el.dataset.k!, off: r.top } : null; // the first one is below the fold: go by the offset
+  }
+  return null;
+}
+function leave() {
+  const e: Left = { y: scrollY, anchor: scrollY > 0 ? findAnchor() : null, snap: {} };
+  for (const k of keepers) k(e.snap);
+  left.delete(currentKey);
+  left.set(currentKey, e);
+  if (left.size > 40) left.delete(left.keys().next().value!);
+}
+
+let restoring = 0;
+const stopRestoring = () => (cancelAnimationFrame(restoring), (restoring = 0));
+for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(ev, stopRestoring, { passive: true, capture: true });
+/** Puts the page back where it was. The content may still be loading, so keep trying for a moment. */
+function restoreScroll(e: Left | undefined) {
+  stopRestoring();
+  if (!e || e.y <= 0) return scrollTo(0, 0);
+  const t0 = performance.now();
+  let settled = 0;
+  const step = () => {
+    const el = e.anchor ? [...document.querySelectorAll<HTMLElement>('main [data-k]')].find((x) => x.dataset.k === e.anchor!.k) : null;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (el) scrollBy(0, el.getBoundingClientRect().top - e.anchor!.off);
+    else scrollTo(0, Math.min(e.y, max));
+    // In place only when the card really sits where it was: a page that is still too
+    // short, or content that arrives above the card, keeps the loop correcting.
+    const inPlace = el ? Math.abs(el.getBoundingClientRect().top - e.anchor!.off) < 1 : !e.anchor && max >= e.y;
+    settled = inPlace ? settled + 1 : 0;
+    // Content above the card can still arrive (comments on a narrow watch page), so
+    // stay for half a second after the first fit.
+    if (settled >= 30 || performance.now() - t0 > 2500) return void (restoring = 0);
+    restoring = requestAnimationFrame(step);
+  };
+  // After the page has rendered what it restored.
+  restoring = requestAnimationFrame(step);
+}
+
+addEventListener('popstate', () => {
+  leave();
+  currentKey = history.state?.key || newKey();
+  read();
+  restoreScroll(left.get(currentKey));
+});
 
 function build(path: string, params: Record<string, string | number | undefined>): string {
   const p = new URLSearchParams();
@@ -109,18 +181,20 @@ export const href = {
 };
 
 
+const pageSig = () => [route.name, route.v, route.channel, route.list, route.feed, route.q, route.filter, route.chip].join('|');
 export function navigate(url: string, { replace = false, scroll = true } = {}) {
   if (url === location.pathname + location.search) return;
-  const before = route.name + route.v + route.channel + route.list + route.feed;
-  const go = () => {
-    // The depth counter tells canGoBack() whether "back" stays inside the app.
-    const depth = (history.state?.depth ?? 0) + (replace ? 0 : 1);
-    history[replace ? 'replaceState' : 'pushState']({ depth }, '', url);
-    read();
-    if (scroll && !replace && before !== route.name + route.v + route.channel + route.list + route.feed) scrollTo({ top: 0 });
-  };
-  go(); // no cross-fade: the new page shows on the same frame as the click
+  const before = pageSig();
+  // The depth counter tells canGoBack() whether "back" stays inside the app.
+  const depth = (history.state?.depth ?? 0) + (replace ? 0 : 1);
+  if (replace) left.delete(currentKey); // the entry now shows something else
+  else (leave(), (currentKey = newKey()));
+  history[replace ? 'replaceState' : 'pushState']({ depth, key: currentKey }, '', url);
+  read(); // no cross-fade: the new page shows on the same frame as the click
+  if (scroll && !replace && before !== pageSig()) (stopRestoring(), scrollTo({ top: 0 }));
 }
+/** Scrolls to the top: what a click on the link to the page you are already on does. */
+export const toTop = () => (stopRestoring(), scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 
 /** True when the previous history entry is a page of this app. */
 export const canGoBack = () => (history.state?.depth ?? 0) > 0;
@@ -131,7 +205,8 @@ addEventListener('click', (e) => {
   const a = (e.target as Element | null)?.closest?.('a[data-nav]') as HTMLAnchorElement | null;
   if (!a || a.origin !== location.origin) return;
   e.preventDefault();
-  navigate(a.pathname + a.search);
+  if (a.pathname + a.search === location.pathname + location.search) toTop();
+  else navigate(a.pathname + a.search);
 });
 
 /** Turns pasted text into an in-app URL when it is a video, playlist or channel link. */

@@ -1,12 +1,13 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { api, Pager, type Channel, type Entry, type SortOption } from './api.svelte';
-  import { route, href, navigate } from './router.svelte';
+  import { api, track, Pager, type Channel, type Entry, type SortOption } from './api.svelte';
+  import { route, href, navigate, keepState, savedState } from './router.svelte';
   import { isSubscribed, toggleSub, toast, pageTitle, art } from './store.svelte';
   import Entries from './Entries.svelte';
   import Card from './Card.svelte';
   import Avatar from './Avatar.svelte';
   import Icon from './Icon.svelte';
+  import ChipBar from './ChipBar.svelte';
   import RichText from './RichText.svelte';
 
   let ch = $state<Channel | null>(null);
@@ -30,13 +31,20 @@
   $effect(() => {
     const id = route.channel, t = route.tab === 'about' ? 'videos' : route.tab, q = route.cq;
     const mine = ++run;
-    loading = true;
     error = '';
+    const was = untrack(() => savedState<{ sig: string; ch: Channel; sort: SortOption[]; items: Entry[]; token: string }>('channel'));
+    if (was && was.sig === [id, t, q].join('|')) {
+      loading = false;
+      ch = was.ch;
+      sort = was.sort;
+      return untrack(() => pager.reset([...was.items], was.token));
+    }
+    loading = true;
     pager.reset();
     untrack(() => {
       if (ch && ch.id !== id && ch.handle?.toLowerCase() !== id.toLowerCase()) ch = null;
     });
-    api.channel(id, t, q)
+    track(api.channel(id, t, q))
       .then((c) => {
         if (mine !== run) return;
         ch = c;
@@ -47,13 +55,15 @@
       .finally(() => mine === run && (loading = false));
   });
 
+  $effect(() => keepState('channel', () => ch && !loading && !error && { sig: [route.channel, route.tab === 'about' ? 'videos' : route.tab, route.cq].join('|'), ch, sort, items: [...pager.items], token: pager.token }));
+
   async function sortBy(s: SortOption) {
     const mine = ++run;
     sort = sort.map((o) => ({ ...o, selected: o.token === s.token }));
     loading = true;
     pager.reset();
     try {
-      const page = own(await api.more('browse', s.token));
+      const page = own(await track(api.more('browse', s.token)));
       if (mine === run) pager.reset(page.items, page.continuation || '');
     } catch (e) {
       if (mine === run) error = (e as Error).message;
@@ -113,11 +123,11 @@
     {:else}
       {#if tab === 'search'}<h2 class="section">Results for “{route.cq}”</h2>{/if}
       {#if sort.length > 1}
-        <div class="chipbar">
+        <ChipBar>
           {#each sort as s, i (i)}
             <button class="chip" class:on={s.selected} type="button" aria-pressed={s.selected} onclick={() => sortBy(s)}>{s.title}</button>
           {/each}
-        </div>
+        </ChipBar>
       {/if}
       {#if error}<div class="msg err"><p>{error}</p></div>{/if}
       <Entries items={pager.items} {pager} {loading} layout={tab === 'search' ? 'row' : 'grid'} desc />
