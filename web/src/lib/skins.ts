@@ -18,7 +18,7 @@ export const LOOKS: Look[] = [
   { id: 'office', label: 'Office worker', note: 'security spreadsheet', icon: 'sheet', art: 'chart', bar: ['#0f3d24', '#107c41'] },
   { id: 'map', label: 'Antique map', note: 'engraved chart', icon: 'map', art: 'map', bar: ['#1a2030', '#e6dab8'] },
   { id: 'xmas', label: 'Christmas', note: 'pine, red and snow', icon: 'tree', art: 'xmas', bar: ['#0c1813', '#f6f3ec'] },
-  { id: 'term', label: 'Terminal', note: 'green phosphor', icon: 'prompt', art: 'term', bar: ['#070b07', '#f3f0e6'] }
+  { id: 'term', label: 'Terminal', note: 'Linux console', icon: 'prompt', art: 'term', bar: ['#0e0f0e', '#f6f5f1'] }
 ];
 export const lookOf = (id: string): Look => LOOKS.find((l) => l.id === id) ?? LOOKS[0];
 

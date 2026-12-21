@@ -23,7 +23,7 @@
   background-image: linear-gradient(to right, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
   background-size: 168px 168px;
 }
-[data-skin='map'] body:not(.float)::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, #fff 16%, transparent), transparent 55%, color-mix(in srgb, var(--ink) 16%, transparent)); }
+[data-skin='map'] body:not(.float)::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, #fff 16%, transparent), transparent 55%, color-mix(in srgb, var(--ink) 16%, transparent)); }
 [data-skin='map'] header.top { background: var(--bg); border-bottom: 3px double var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
 [data-skin='map'] .logo { font: 600 15px/1 var(--display); letter-spacing: 0.24em; text-transform: uppercase; }
 [data-skin='map'] .logo b { color: var(--accent-text); }
@@ -101,8 +101,28 @@
 [data-skin='map'] kbd { font-family: inherit; border-color: var(--control); background: var(--surface); }
 [data-skin='map'] .pc-meta b, [data-skin='map'] .pc-meta > span:not(.pc-tag) { display: none; }
 [data-skin='map'] .pc-meta { top: auto; bottom: 64px; left: 20px; color: var(--text); }
-.art.map .m0 { fill: var(--bg, #e6dab8); } .art.map .mi { stroke: var(--ink, #3b3226); } .art.map .mg { stroke: var(--ink, #3b3226); stroke-opacity: 0.16; }
+.art.map .m0 { fill: var(--bg, #e6dab8); } .art.map .mi { stroke: var(--ink, #3b3226); } .art.map .mf { fill: var(--ink, #3b3226); } .art.map .mh { stroke: var(--bg, #e6dab8); }
+.art.map .mg { fill: none; stroke: var(--ink, #3b3226); stroke-opacity: 0.16; }
 .art.map .w1 { fill: var(--w1, #a8ba8c); } .art.map .w2 { fill: var(--w2, #d9d08c); } .art.map .w3 { fill: var(--w3, #efd0b6); } .art.map .w4 { fill: var(--w4, #adc6ba); } .art.map .w5 { fill: var(--w5, #c8a684); }
-.art.map .mo { fill: var(--accent, #8a2f22); stroke: var(--accent, #8a2f22); } .art.map .mt { fill: var(--ink, #3b3226); } .art.map .mc { fill: var(--surface, #efe6cb); }
-.banner .art.map .mc, .banner .art.map .mc + rect { display: none; }
+.art.map .mo { fill: var(--accent, #8a2f22); stroke: var(--accent, #8a2f22); } .art.map .mr { fill: none; stroke: var(--accent, #8a2f22); }
+.art.map .mt { fill: var(--ink, #3b3226); } .art.map .mc { fill: var(--surface, #efe6cb); }
+/* The publisher's stamp, in the red of an office stamp, pressed a little unevenly. */
+.art.map .mseal { stroke: var(--accent, #8a2f22); opacity: 0.78; } .art.map .mseal-in { fill: var(--accent, #8a2f22); }
+.banner .art.map .mcart { display: none; }
 @media (max-width: 720px) { [data-skin='map'] .chipbar, [data-skin='map'] .tabs, [data-skin='map'] .tabnav { gap: 18px; } }
+/* The compass is an instrument laid on the chart: a paper dial with the printed rose and a needle that
+   follows the pointer (lib/fx/map.ts adds it, turns it and lifts it over the miniplayer). It sits over the
+   page, never takes a click, and fades when the pointer comes to it, so what lies under it stays in reach. */
+.mapcompass {
+  position: fixed; right: 22px; bottom: calc(22px + var(--bottom-bar) + var(--mc-lift, 0px)); width: 128px; height: 128px; z-index: 22;
+  pointer-events: none; border-radius: 50%; background: var(--bg);
+  box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--bg), 0 0 0 5px var(--ink), 0 6px 14px -8px color-mix(in srgb, var(--ink) 55%, transparent);
+  transition: opacity 0.2s, bottom 0.2s;
+}
+.mapcompass.near { opacity: 0.16; }
+.mapcompass i { position: absolute; inset: 3px; background: var(--ink); opacity: 0.55; -webkit-mask: url(/compass.svg) center / contain no-repeat; mask: url(/compass.svg) center / contain no-repeat; }
+.mapneedle { position: absolute; inset: 3px; will-change: transform; stroke-width: 0.8; stroke-linejoin: round; }
+.mapneedle .mn-n { fill: var(--accent); stroke: var(--accent); } .mapneedle .mn-s { fill: var(--bg); stroke: var(--ink); }
+@media (max-width: 1099.98px) { .mapcompass { width: 100px; height: 100px; right: 16px; } }
+@media (max-width: 699.98px) { .mapcompass { display: none; } }
+@media print { .mapcompass { display: none; } }

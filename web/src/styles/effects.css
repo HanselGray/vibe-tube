@@ -1,0 +1,21 @@
+/* The standard look's moving decoration: two soft patches of the accent colour drift
+   slowly behind the page. One fixed layer, moved by transform only, so it costs no
+   layout or paint. It stops with data-fx='off' and with reduced motion. Each other
+   look keeps its own effect in its file under skins/. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-skin])[data-fx='on'] body:not(.float)::before {
+    content: ''; position: fixed; inset: -30vmax; z-index: -1; pointer-events: none; will-change: transform;
+    background:
+      radial-gradient(closest-side at 30% 35%, color-mix(in srgb, var(--accent) 16%, transparent), transparent),
+      radial-gradient(closest-side at 72% 68%, color-mix(in srgb, var(--accent) 11%, transparent), transparent);
+    animation: fx-drift 46s ease-in-out infinite alternate;
+  }
+  :root:not([data-skin])[data-fx='on'] .card .thumb > svg { transition: transform 0.35s var(--ease); }
+  :root:not([data-skin])[data-fx='on'] .card-link:hover .thumb > svg { transform: scale(1.05); }
+}
+@keyframes fx-drift { from { transform: translate3d(-9vmax, -5vmax, 0) rotate(0deg); } to { transform: translate3d(9vmax, 6vmax, 0) rotate(24deg); } }
+
+/* The canvas the code-drawn effects share (lib/fx/engine.ts). It sits over the page and
+   under the miniplayer, the header and every menu, and never takes a click. */
+.fxlayer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 23; pointer-events: none; }
+@media print { .fxlayer { display: none; } }

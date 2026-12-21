@@ -38,7 +38,10 @@
 .dialog.wide { width: min(760px, calc(100vw - 24px)); }
 .dialog[open] { display: grid; gap: 16px; animation: pop 0.14s var(--ease); }
 /* The page behind an open dialog does not scroll. */
+/* A dialog locks page scroll. The body rule matters: body clips sideways overflow, so with the root locked it
+   would become the scroll box, and every sticky bar would drop by the body's top padding. */
 :root:has(dialog[open]) { overflow: hidden; }
+:root:has(dialog[open]) body { overflow: visible; }
 .dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 .dialog header { display: flex; align-items: center; justify-content: space-between; }
 .dialog h2 { font-size: 19px; font-weight: 650; }

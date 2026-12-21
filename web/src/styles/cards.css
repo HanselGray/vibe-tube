@@ -7,10 +7,24 @@
 .card-link { display: block; border-radius: var(--radius); }
 .thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); background: var(--surface2); }
 .thumb .art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.art .t0 { fill: hsl(var(--h) var(--t0)); }
-.art .t1 { fill: hsl(var(--h) var(--t1)); }
-.art .t2 { fill: hsl(var(--h) var(--t2)); }
-.art .s1 { stroke: hsl(var(--h) var(--ts)); }
+/* The standard look's thumbnails (lib/art/standard.ts): a poster printed in two flat inks.
+   --h is the stock's hue (the channel's), --f the figure's. g is the ground, f the figure,
+   k the key ink (the word, the channel's mark, the scale). .fl is a sheet flooded with ink,
+   .by one in a hue that prints light (yellow to cyan) and needs a heavier flood on light pages. */
+.art.sw { --g: 24% 17%; --fi: 36% 31%; --k: 46% 76%; }
+.art.sw.fl { --g: 38% 37%; --fi: 40% 27%; --k: 60% 91%; }
+:root[data-theme='light'] .art.sw { --g: 30% 90%; --fi: 46% 73%; --k: 42% 24%; }
+:root[data-theme='light'] .art.sw.fl { --g: 44% 56%; --fi: 46% 44%; --k: 50% 97%; }
+:root[data-theme='light'] .art.sw.fl.by { --g: 52% 36%; --fi: 52% 27%; }
+.art.sw .g { fill: hsl(var(--h) var(--g)); }
+.art.sw .f { fill: hsl(var(--f) var(--fi)); }
+.art.sw .fs { fill: none; stroke: hsl(var(--f) var(--fi)); }
+.art.sw .k { fill: hsl(var(--h) var(--k)); }
+.art.sw .r { fill-opacity: 0.6; }
+/* Behind the sound-only cover's own title the poster steps back and drops its header row. */
+.pcover .art.sw { opacity: 0.5; }
+.pcover .art.sw .hd { display: none; }
+.art.sw .w { font-family: var(--font); font-weight: 800; letter-spacing: -0.045em; }
 .thumb.stack { box-shadow: 0 -5px 0 -1px color-mix(in srgb, var(--muted) 50%, var(--bg)), 0 -10px 0 -3px color-mix(in srgb, var(--muted) 25%, var(--bg)); margin-top: 10px; }
 .tplay {
   position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; translate: -50% -50%; border-radius: 50%;

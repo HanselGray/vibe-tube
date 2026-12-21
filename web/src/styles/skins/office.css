@@ -127,6 +127,9 @@
 [data-skin='office'] .pc-meta b, [data-skin='office'] .pc-meta > span:not(.pc-tag), [data-skin='map'] .pc-meta b, [data-skin='map'] .pc-meta > span:not(.pc-tag) { display: none; }
 [data-skin='office'] .pc-meta, [data-skin='map'] .pc-meta { top: auto; bottom: 64px; left: 18px; }
 [data-skin='office'] .card.row .thumb { width: min(34%, 220px); }
+/* On the small thumbnails of a side list the two tags shrink, so the chart under them still shows. */
+[data-skin='office'] .card.compact .sev { padding: 0 4px; font-size: 8.5px; }
+[data-skin='office'] .card.compact .dur { right: 3px; bottom: 3px; padding: 0 4px; font-size: 10.5px; }
 .art.chart .c0 { fill: #ffffff; } .art.chart .c1 { stroke: #d9d9d9; } .art.chart .c2 { fill: #bfbfbf; } .art.chart .c3 { fill: #595959; } .art.chart .cs { stroke: #ffffff; }
 [data-theme='dark'] .art.chart .c0 { fill: #262626; } [data-theme='dark'] .art.chart .c1 { stroke: #4a4a4a; } [data-theme='dark'] .art.chart .c2 { fill: #6a6a6a; } [data-theme='dark'] .art.chart .c3 { fill: #d0d0d0; } [data-theme='dark'] .art.chart .cs { stroke: #262626; }
 .banner .art.chart text, .banner .art.map text { display: none; }
@@ -142,6 +145,18 @@
 .tlp { margin-left: 10px; padding: 1px 7px; border-radius: 2px; background: #ffc000; color: #1f1f1f; font: 700 10.5px/1.5 var(--font); letter-spacing: 0.04em; }
 .sev { position: absolute; right: 0; top: 0; padding: 1px 7px; font: 700 10.5px/1.5 var(--font); letter-spacing: 0.03em; text-transform: uppercase; color: #fff; }
 .sev.s0 { background: #c00000; } .sev.s1 { background: #c55a11; } .sev.s2 { background: #ffc000; color: #1f1f1f; } .sev.s3 { background: #2e75b6; } .sev.s4 { background: #7f7f7f; }
-.art.chart .c4 { fill: #f2f2f2; }
-[data-theme='dark'] .art.chart .c4 { fill: #333333; }
+.art.chart .c4 { fill: #f0f0f0; } .art.chart .cm { fill: hsl(var(--h) 52% 46%); } .art.chart .c5 { fill: #dcdcdc; } .art.chart .c6 { fill: #c4c4c4; }
+[data-theme='dark'] .art.chart .c4 { fill: #333333; } [data-theme='dark'] .art.chart .cm { fill: hsl(var(--h) 55% 62%); } [data-theme='dark'] .art.chart .c5 { fill: #444444; } [data-theme='dark'] .art.chart .c6 { fill: #585858; }
 .xl-label { flex: none; }
+/* Effect: the marching ants of a copied cell run round the thumbnail under the pointer.
+   The colleagues' cell cursors and the visitor's own selection are drawn on the effects canvas (lib/fx/office.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin='office'][data-fx='on'] :is(.card-link:hover, .card-link:focus-visible) .thumb::after {
+    content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; --ant: var(--accent);
+    background:
+      linear-gradient(90deg, var(--ant) 50%, #fff 50%) 0 0 / 12px 2px repeat-x, linear-gradient(90deg, var(--ant) 50%, #fff 50%) 0 100% / 12px 2px repeat-x,
+      linear-gradient(0deg, var(--ant) 50%, #fff 50%) 0 0 / 2px 12px repeat-y, linear-gradient(0deg, var(--ant) 50%, #fff 50%) 100% 0 / 2px 12px repeat-y;
+    animation: xl-ants 0.6s linear infinite;
+  }
+}
+@keyframes xl-ants { to { background-position: 12px 0, -12px 100%, 0 -12px, 100% 12px; } }

@@ -59,16 +59,29 @@ func checkHost(raw string) error {
 	return nil
 }
 
-var httpClient = &http.Client{
-	Transport: &http.Transport{
+// apiTransport builds the transport for the JSON backends. A connection that cannot be
+// opened in a few seconds will not open at all, so dialing gives up early and leaves
+// time for a second try. HTTP/2 pings find a connection that died while idle (a VPN or
+// NAT dropped it) before requests pile up on it.
+func apiTransport() *http.Transport {
+	return &http.Transport{
 		Proxy:                 http.ProxyFromEnvironment,
-		DialContext:           (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+		DialContext:           (&net.Dialer{Timeout: 4 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
 		ForceAttemptHTTP2:     true,
 		MaxIdleConnsPerHost:   16,
 		IdleConnTimeout:       5 * time.Minute,
-		TLSHandshakeTimeout:   10 * time.Second,
+		TLSHandshakeTimeout:   5 * time.Second,
 		ResponseHeaderTimeout: 30 * time.Second,
-	},
+		HTTP2:                 &http.HTTP2Config{SendPingTimeout: 10 * time.Second, PingTimeout: 3 * time.Second},
+	}
+}
+
+// retryTransport has its own connection pool. A second try that goes through it cannot
+// be handed the stalled connection the first try was waiting on.
+var retryTransport = apiTransport()
+
+var httpClient = &http.Client{
+	Transport: apiTransport(),
 	// A redirect must not be a way around the host guard.
 	CheckRedirect: func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 10 {
@@ -188,6 +201,47 @@ func scrub(msg, rawURL string) string {
 	return msg
 }
 
+// firstTry is how long a request may wait for response headers before it is tried again.
+// The backends answer in 0.5 to 3 s. A request that has seen nothing by then is almost
+// always stuck on a connection that will never answer: one that died while idle, or a
+// handshake whose first packets were lost.
+var firstTry = 4500 * time.Millisecond
+
+// openWithRetry opens the URL and, when no response headers arrive within firstTry,
+// tries once more on a fresh connection with the time that is left. Every caller reads
+// data, so sending the request twice is safe. A request that cannot afford a second
+// try (a short timeout) gets one try.
+func openWithRetry(ctx context.Context, method, rawURL string, h map[string]string, body []byte, timeout time.Duration) (*http.Response, error) {
+	if timeout < firstTry+2*time.Second {
+		return openURL(ctx, method, rawURL, h, body)
+	}
+	tryCtx, stop := context.WithCancel(ctx)
+	timer := time.AfterFunc(firstTry, stop)
+	resp, err := openURL(tryCtx, method, rawURL, h, body)
+	if timer.Stop() {
+		// Headers came in time, or the request failed for its own reason. The body is read
+		// under the caller's deadline, so the first try's context is released when that ends.
+		context.AfterFunc(ctx, stop)
+		return resp, err
+	}
+	stop()
+	if err == nil {
+		resp.Body.Close() // the timer fired as the headers arrived, so this body can no longer be read
+	}
+	if ctx.Err() != nil {
+		if err == nil {
+			err = upstreamf(0, "timed out")
+		}
+		return nil, err
+	}
+	again := *httpClient
+	if t, ok := httpClient.Transport.(*http.Transport); ok {
+		t.CloseIdleConnections()
+		again.Transport = retryTransport
+	}
+	return doRequest(&again, ctx, method, rawURL, h, body)
+}
+
 // fetchJSON GETs (or POSTs payload as JSON) and returns the raw JSON body.
 func fetchJSON(ctx context.Context, rawURL string, payload any, headers map[string]string, timeout time.Duration) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
@@ -206,7 +260,7 @@ func fetchJSON(ctx context.Context, rawURL string, payload any, headers map[stri
 		body, method = b, http.MethodPost
 		h["Content-Type"] = "application/json"
 	}
-	resp, err := openURL(ctx, method, rawURL, h, body)
+	resp, err := openWithRetry(ctx, method, rawURL, h, body, timeout)
 	if err != nil {
 		return nil, err
 	}

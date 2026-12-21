@@ -18,6 +18,7 @@
   import PlaylistPage from './pages/PlaylistPage.svelte';
   import Feed from './pages/Feed.svelte';
   import Overlays from './layout/Overlays.svelte';
+  import { syncFx } from './lib/fx';
 
   let header = $state<ReturnType<typeof Header>>();
   let playerEl = $state<ReturnType<typeof Player>>();
@@ -50,6 +51,8 @@
     });
   });
 
+  // The look's code-drawn effect follows the look and the `effects` setting.
+  $effect(() => void syncFx(lib.settings.skin, lib.settings.effects));
   $effect(() => installKeys({ focusSearch: () => header?.focusSearch(), fullscreen: () => playerEl?.toggleFullscreen() }));
 
   // Open the server's upstream connections now and whenever the tab comes back, so

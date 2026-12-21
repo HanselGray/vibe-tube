@@ -5,9 +5,11 @@ package server
 
 import (
 	"context"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 )
@@ -115,5 +117,44 @@ func TestResolveRemembersAFailureForAShortTime(t *testing.T) {
 	}
 	if calls == 0 {
 		t.Fatal("an expired failure did not lead to a new resolve")
+	}
+}
+
+// A request that sees no response headers in time is sent once more, and the caller
+// gets the second answer and no error.
+func TestFetchJSONRetriesAStalledRequest(t *testing.T) {
+	oldTry, oldTransport := firstTry, httpClient.Transport
+	firstTry = 40 * time.Millisecond
+	calls := 0
+	httpClient.Transport = btRoundTripper(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if calls == 1 {
+			<-r.Context().Done() // a connection that never answers
+			return nil, r.Context().Err()
+		}
+		return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{"ok":true}`)), Request: r}, nil
+	})
+	t.Cleanup(func() { firstTry, httpClient.Transport = oldTry, oldTransport })
+
+	raw, err := fetchJSON(context.Background(), "https://youtubei.googleapis.com/youtubei/v1/search", nil, nil, 10*time.Second)
+	if err != nil || string(raw) != `{"ok":true}` || calls != 2 {
+		t.Fatalf("got %q, %v after %d calls; want the second answer after 2 calls", raw, err, calls)
+	}
+}
+
+// A short timeout leaves no room for a second try, so the request is sent once.
+func TestFetchJSONDoesNotRetryOnAShortTimeout(t *testing.T) {
+	oldTransport := httpClient.Transport
+	calls := 0
+	httpClient.Transport = btRoundTripper(func(r *http.Request) (*http.Response, error) {
+		calls++
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	})
+	t.Cleanup(func() { httpClient.Transport = oldTransport })
+
+	_, err := fetchJSON(context.Background(), "https://suggestqueries.google.com/complete/search", nil, nil, 60*time.Millisecond)
+	if err == nil || calls != 1 {
+		t.Fatalf("got %v after %d calls; want a timeout after 1 call", err, calls)
 	}
 }
