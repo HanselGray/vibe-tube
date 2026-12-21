@@ -158,3 +158,26 @@ func TestFetchJSONDoesNotRetryOnAShortTimeout(t *testing.T) {
 		t.Fatalf("got %v after %d calls; want a timeout after 1 call", err, calls)
 	}
 }
+
+// A connection that cannot be made is tried once more, and a refused host is not.
+func TestFetchJSONRetriesAFailedConnection(t *testing.T) {
+	oldTransport := httpClient.Transport
+	calls := 0
+	httpClient.Transport = btRoundTripper(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if calls == 1 {
+			return nil, &net.OpError{Op: "dial", Net: "tcp", Err: context.DeadlineExceeded} // the dialer's own time limit
+		}
+		return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{"ok":true}`)), Request: r}, nil
+	})
+	t.Cleanup(func() { httpClient.Transport = oldTransport })
+
+	raw, err := fetchJSON(context.Background(), "https://youtubei.googleapis.com/youtubei/v1/next", nil, nil, 10*time.Second)
+	if err != nil || string(raw) != `{"ok":true}` || calls != 2 {
+		t.Fatalf("got %q, %v after %d calls; want the second answer after 2 calls", raw, err, calls)
+	}
+	calls = 0
+	if _, err := fetchJSON(context.Background(), "https://www.youtube.com/youtubei/v1/next", nil, nil, 10*time.Second); err == nil || calls != 0 {
+		t.Fatalf("got %v after %d calls; want the host guard to refuse without a request", err, calls)
+	}
+}

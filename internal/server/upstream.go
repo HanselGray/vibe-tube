@@ -207,8 +207,17 @@ func scrub(msg, rawURL string) string {
 // handshake whose first packets were lost.
 var firstTry = 4500 * time.Millisecond
 
-// openWithRetry opens the URL and, when no response headers arrive within firstTry,
-// tries once more on a fresh connection with the time that is left. Every caller reads
+// connectFailed reports whether err says the request never reached the backend: a failed
+// dial or handshake, as opposed to an answer with an error status or a refused host.
+func connectFailed(err error) bool {
+	var ue *UpstreamError
+	// A dial that runs into the dialer's own time limit is reported as "timed out" too.
+	return errors.As(err, &ue) && ue.Status == 0 && (strings.HasPrefix(ue.Msg, "network error") || ue.Msg == "timed out")
+}
+
+// openWithRetry opens the URL and, when no response headers arrive within firstTry or
+// the connection could not be made, tries once more on a fresh connection with the time
+// that is left. Every caller reads
 // data, so sending the request twice is safe. A request that cannot afford a second
 // try (a short timeout) gets one try.
 func openWithRetry(ctx context.Context, method, rawURL string, h map[string]string, body []byte, timeout time.Duration) (*http.Response, error) {
@@ -218,9 +227,9 @@ func openWithRetry(ctx context.Context, method, rawURL string, h map[string]stri
 	tryCtx, stop := context.WithCancel(ctx)
 	timer := time.AfterFunc(firstTry, stop)
 	resp, err := openURL(tryCtx, method, rawURL, h, body)
-	if timer.Stop() {
-		// Headers came in time, or the request failed for its own reason. The body is read
-		// under the caller's deadline, so the first try's context is released when that ends.
+	if timer.Stop() && !connectFailed(err) {
+		// Headers came in time, or the backend refused the request. The body is read under
+		// the caller's deadline, so the first try's context is released when that ends.
 		context.AfterFunc(ctx, stop)
 		return resp, err
 	}
