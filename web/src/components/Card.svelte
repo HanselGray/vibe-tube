@@ -53,7 +53,7 @@
   <div class="card {layout}" class:current class:short={e.kind === 'short'} data-k={e.kind + e.id}>
     <a class="card-link" href={link} data-nav onpointerenter={() => warmUp()} onpointerleave={() => clearTimeout(warm)} onpointerdown={() => warmUp(0)} onfocus={() => warmUp(0)} aria-current={current ? 'true' : undefined}>
       {#if index > 0}<span class="idx">{current ? '▶' : index}</span>{/if}
-      <Thumb id={e.kind === 'playlist' ? e.firstVideo || e.id : e.id} title={e.title} duration={e.duration} live={e.live}
+      <Thumb id={e.kind === 'playlist' ? e.firstVideo || e.id : e.id} title={e.title} duration={e.duration} live={e.live} channel={e.channelId || e.author || ''}
         badge={e.kind === 'playlist' ? e.count || 'Playlist' : e.kind === 'short' ? 'Short' : ''} stack={e.kind === 'playlist'} />
       <span class="cinfo">
         <span class="ctitle">{e.title}</span>

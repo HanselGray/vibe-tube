@@ -1,14 +1,14 @@
 /* ================================================================ Christmas look
    A printed holiday card. Deep pine and cream paper, cranberry and a little gold, headings
    in a display serif, a knitted band under the header, and thumbnails cut like lino
-   prints. Snow falls behind the page: a transform on its own layer, so it costs no
-   layout or paint, and it stops with data-fx='off' or reduced motion. */
+   prints. Snow falls behind the page and, while the visitor moves, on the effects canvas.
+   Both stop with data-fx='off' or reduced motion. */
 :root[data-skin='xmas'] {
   --bg: #0e1814; --surface: #14221c; --surface2: #1d3027; --border: #2c4337; --text: #f1e9d9; --muted: #a5b0a0;
   --accent: #e8695f; --accent-text: #f0857b; --control: #6d8475; --danger: #f0857b; --live: #c8372f; --toast-link: #9c1f26; --radius: 8px;
   --gold: #d8b36a; --pine: #2c6b4c; --berry: #c8372f; --seek: #d8443b;
   --c-pine: #1f4d3a; --c-berry: #a52a2a; --c-cream: #efe6d2; --c-night: #1b2a3f; --c-gold: #d8b36a; --c-ink: #1f4d3a;
-  --flake: rgba(241, 233, 217, 0.4);
+  --flake: rgba(241, 233, 217, 0.4); --snow: #f1e9d9; --snow-bank: #e9e2d2;
   --display: 'Playfair Display', Georgia, 'Times New Roman', serif;
 }
 :root[data-skin='xmas'][data-theme='light'] {
@@ -16,9 +16,13 @@
   --accent: #a3262b; --accent-text: #9c1f26; --control: #8a8a76; --danger: #9c1f26; --toast-link: #f3b0a8;
   --gold: #8f6d1f; --pine: #1f5a40; --berry: #a3262b; --seek: #b02a2f;
   --c-pine: #23553f; --c-berry: #a52a2a; --c-cream: #fbf7ee; --c-night: #22344c; --c-gold: #c99a3c; --c-ink: #23553f;
-  --flake: rgba(120, 140, 130, 0.35);
+  --flake: rgba(120, 140, 130, 0.35); --snow: #7f948b; --snow-bank: #ffffff;
 }
-/* Snow: one sparse layer that slides down by exactly one tile, so the loop has no seam. */
+/* Far snow: one sparse layer behind the page that slides down by exactly one tile, so the
+   loop has no seam. It is a transform on its own layer and costs no layout or paint.
+   The near snow, the bank and the snowballs are drawn on the effects canvas
+   (lib/fx/xmas.ts) while the visitor is moving. With effects off or reduced motion this
+   layer stands still and the canvas is not there. */
 [data-skin='xmas'] body:not(.float)::before {
   content: ''; position: fixed; left: 0; right: 0; top: -420px; height: calc(100vh + 420px); z-index: -1; pointer-events: none;
   background-image: radial-gradient(circle, var(--flake) 0 1.4px, transparent 1.9px), radial-gradient(circle, var(--flake) 0 1px, transparent 1.5px), radial-gradient(circle, var(--flake) 0 1.8px, transparent 2.3px), radial-gradient(circle, var(--flake) 0 0.9px, transparent 1.4px);
@@ -30,7 +34,7 @@
 }
 @keyframes xm-fall { to { transform: translate3d(0, 420px, 0); } }
 /* The header, with a knitted band along its lower edge. */
-[data-skin='xmas'] header.top { background: var(--bg); border-bottom: 1px solid var(--border); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-skin='xmas'] header.top { background: var(--bg); border-bottom: 1px solid var(--border); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 17px 0 var(--bg); } /* the shadow backs the band, so scrolled cards do not show through its stitches */
 [data-skin='xmas'] header.top::after {
   content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 16px; pointer-events: none;
   background: var(--berry); opacity: 0.9;
@@ -80,5 +84,12 @@
 .art.xc :is(.s0, .s1, .s2, .s3) { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .art.xc .s0 { stroke: var(--p0); stroke-width: 1.1; } .art.xc .s1 { stroke: var(--p1); stroke-width: 2; } .art.xc .s2 { stroke: var(--p2); } .art.xc .s3 { stroke: var(--p3); stroke-width: 2.2; }
 .art.xc .fr { fill: none; stroke: var(--p2); stroke-width: 0.8; opacity: 0.75; }
-.art.xc .no { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 600; }
+.art.xc .thin { stroke-width: 1.1; } .art.xc .halo { stroke: var(--p0); stroke-width: 1.2; } .art.xc .dash { stroke-dasharray: 0.1 3.2; }
+.art.xc .ray { stroke-width: 1.2; }
+/* The channel's mark on the printer's chop: bare cream on every paper, so one channel reads the same on all four. */
+.art.xc .cm { fill: var(--c-cream, #efe6d2); }
+/* Lines cut into an inked shape: the paper shows through. */
+.art.xc .cut { fill: none; stroke: var(--p0); stroke-width: 0.6; stroke-linejoin: round; } .art.xc .cut.wide { stroke-width: 1.1; }
+.art.xc .ch { fill: none; stroke: var(--p1); stroke-width: 0.7; stroke-linecap: round; opacity: 0.3; }
+.art.xc .xl { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 700; }
 [data-skin='xmas'] .guide { padding-top: 22px; }

@@ -1,7 +1,7 @@
 // The local "account": history, subscriptions, playlists, queue and settings. There is
 // no sign-in, so everything lives in localStorage and syncs between tabs.
 
-import { thumbArt } from './art';
+import { thumbArt, type ArtMeta } from './art';
 import { loadSkin, lookOf, type Skin } from './skins';
 import type { Entry } from './api.svelte';
 
@@ -269,7 +269,7 @@ export async function setSkin(skin: Skin) {
 }
 /** The browser-tab title. In office mode every page is the same workbook. */
 /** Thumbnail markup for an id: a quiet pattern, or a chart in office mode, a small map in map mode. */
-export const art = (id: string, title = '') => thumbArt(id, title, lookOf(lib.settings.skin).art);
+export const art = (id: string, title = '', meta?: ArtMeta) => thumbArt(id, title, lookOf(lib.settings.skin).art, meta);
 export const pageTitle = (t = '') => (lib.settings.skin === 'office' ? WORKBOOK : t ? `${t} - VibeTube` : 'VibeTube');
 
 // ---------------------------------------------------------------- toasts

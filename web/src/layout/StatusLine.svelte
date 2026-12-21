@@ -1,33 +1,31 @@
 <script lang="ts">
-  // Terminal look: the status line along the bottom, as an editor or a terminal
-  // multiplexer draws one. It repeats what the page already says, so it is hidden
-  // from assistive technology.
-  import { route } from '../lib/router.svelte';
+  // Terminal look: the status line of a terminal multiplexer. The session name, one
+  // numbered window per main page with a star on the current one, and on the right what
+  // is playing. The windows are links.
+  import { href, route } from '../lib/router.svelte';
   import { player } from '../player/player.svelte';
   import { fmtTime } from '../lib/api.svelte';
+  import { openDialog } from '../lib/ui.svelte';
 
-  let insert = $state(false); // a text field has the focus
-  $effect(() => {
-    const check = () => {
-      const el = document.activeElement as HTMLInputElement | null;
-      insert = !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button', 'submit'].includes(el.type)));
-    };
-    const later = () => setTimeout(check);
-    addEventListener('focusin', check);
-    addEventListener('focusout', later);
-    return () => (removeEventListener('focusin', check), removeEventListener('focusout', later));
-  });
-  const path = $derived((void [route.name, route.v, route.q, route.channel, route.list, route.feed, route.chip, route.filter], decodeURIComponent(location.pathname + location.search)));
+  const wins = [
+    { label: 'home', to: href.home(), on: () => route.name === 'home' },
+    { label: 'subs', to: href.feed('subscriptions'), on: () => route.name === 'feed' && route.feed === 'subscriptions' },
+    { label: 'history', to: href.feed('history'), on: () => route.name === 'feed' && route.feed === 'history' },
+    { label: 'lists', to: href.feed('playlists'), on: () => route.name === 'feed' && route.feed === 'playlists' },
+    { label: 'you', to: href.feed('you'), on: () => route.name === 'feed' && route.feed === 'you' }
+  ];
 </script>
 
-<footer class="tline" aria-hidden="true">
-  <span class="tl-mode" class:ins={insert}>{insert ? 'INSERT' : 'NORMAL'}</span>
-  <span class="tl-path">~{path}</span>
+<nav class="tline" aria-label="Pages">
+  <span class="tl-s" aria-hidden="true">[vibetube]</span>
+  {#each wins as w, n (w.label)}
+    <a class="tl-w" class:on={w.on()} href={w.to} data-nav aria-current={w.on() ? 'page' : undefined}>{n}:{w.label}{w.on() ? '*' : ''}</a>
+  {/each}
   <span class="tl-sp"></span>
   {#if player.id}
-    <span class="tl-now">{player.state === 'playing' ? '>' : '||'} {player.video?.title || player.id}</span>
-    <span class="tl-seg">{fmtTime(player.time)}/{fmtTime(player.duration)}</span>
-    <span class="tl-seg">vol {player.muted ? 'off' : player.volume + '%'}</span>
+    <span class="tl-now" aria-hidden="true">"{player.video?.title || player.id}"</span>
+    <span class="tl-seg" aria-hidden="true">{player.state === 'playing' ? '>' : '||'} {fmtTime(player.time)}/{fmtTime(player.duration)}</span>
+    <span class="tl-seg" aria-hidden="true">vol {player.muted ? 'off' : player.volume + '%'}</span>
   {/if}
-  <span class="tl-seg tl-help">? keys</span>
-</footer>
+  <button class="tl-w" type="button" onclick={() => openDialog('keys')}>?:help</button>
+</nav>

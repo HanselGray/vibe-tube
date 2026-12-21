@@ -140,7 +140,7 @@
     <label class="switch"><input type="checkbox" checked={lib.settings.resume} onchange={(e) => set('resume', e.currentTarget.checked)} /><span>Resume videos where I left off</span></label>
     <label class="switch"><input type="checkbox" checked={lib.settings.pauseHistory} onchange={(e) => set('pauseHistory', e.currentTarget.checked)} /><span>Pause watch and search history</span></label>
     <label class="switch"><input type="checkbox" checked={lib.settings.shortcuts} onchange={(e) => set('shortcuts', e.currentTarget.checked)} /><span>Single-key keyboard shortcuts (k, j, l, m, …)</span></label>
-    <label class="switch"><input type="checkbox" checked={lib.settings.effects} onchange={(e) => (set('effects', e.currentTarget.checked), applyTheme())} /><span>Moving decoration in the looks that have it (snowfall, twinkling lights)</span></label>
+    <label class="switch"><input type="checkbox" checked={lib.settings.effects} onchange={(e) => (set('effects', e.currentTarget.checked), applyTheme())} /><span>Moving decoration. Each special look has one you can play with: snow that piles up and snowballs, a compass needle that swings, terminal fireworks, colleagues' cell cursors. Press an empty part of the page to try it.</span></label>
     <label class="switch"><input type="checkbox" checked={lib.settings.audio} onchange={(e) => set('audio', e.currentTarget.checked)} /><span>Sound only: play the sound and show the thumbnail in place of the video</span></label>
     <label class="field">Look
       <select value={lib.settings.skin} onchange={(e) => setSkin(e.currentTarget.value as Skin)}>

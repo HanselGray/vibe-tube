@@ -75,3 +75,4 @@ h2.section .ic { color: var(--muted); }
 .cmeta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .cmeta.err { color: var(--danger); }
 .av { display: inline-grid; place-items: center; flex: none; border-radius: 50%; color: #fff; font-weight: 600; background: hsl(var(--h) var(--av)); user-select: none; }
+.av svg { display: block; aspect-ratio: 1; fill: currentColor; shape-rendering: crispEdges; }

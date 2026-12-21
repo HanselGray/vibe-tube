@@ -4,9 +4,10 @@
   import Icon from './Icon.svelte';
   import { findingOf } from '../lib/art';
 
-  let { id, title = '', duration = null, live = false, badge = '', stack = false }:
-    { id: string; title?: string; duration?: number | null; live?: boolean; badge?: string; stack?: boolean } = $props();
-  const svg = $derived(art(id, title));
+  let { id, title = '', duration = null, live = false, badge = '', stack = false, channel = '' }:
+    { id: string; title?: string; duration?: number | null; live?: boolean; badge?: string; stack?: boolean; channel?: string } = $props();
+  // The channel and the length go to the generator, which draws them into the picture.
+  const svg = $derived(art(id, title, { channel, duration: duration ?? null, live }));
   // Office mode files every video as a finding with a severity.
   const finding = $derived(lib.settings.skin === 'office' && !stack ? findingOf(id) : null);
   const seen = $derived(stack ? undefined : progressOf(id));
