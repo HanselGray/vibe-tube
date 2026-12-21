@@ -2,8 +2,9 @@ import type { Fx, FxEnv, FxFactory } from './engine';
 
 // Antique map: the chart's instruments.
 //   The compass is a dial laid on the chart in the lower right corner, over the page. Its
-//   needle is a magnet on a pivot and the pointer is the iron: wherever the pointer is,
-//   the needle swings round to it on a spring, overshoots a little and settles. With no
+//   needle is a magnet on a pivot and the pointer is the iron: the needle shows where
+//   the pointer lies from the middle of the window, swinging round on a spring with a
+//   little overshoot, so moving round the page turns it through the full circle. With no
 //   pointer on the page it swings back to north. Scrolling turns the sheet under it, so
 //   it lags. The dial never takes a click and fades while the pointer is over it. It
 //   moves up when the miniplayer takes the corner.
@@ -66,10 +67,12 @@ const fx: FxFactory = (env: FxEnv): Fx => {
     const p = env.pointer;
     let over = false;
     if (p.inside) {
-      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
-      // Bearing of the pointer, clockwise from north. Right over the pivot there is no bearing: keep the last.
-      if (d > R * 0.2) aim = Math.atan2(dx, -dy);
-      over = d < R * 1.3;
+      // The bearing is taken from the middle of the window, not from the dial in its corner,
+      // so a pointer circling the page turns the needle through the full circle. Clockwise
+      // from north. Right over the middle there is no bearing: keep the last.
+      const mx = p.x - cw / 2, my = p.y - env.h / 2;
+      if (Math.hypot(mx, my) > 12) aim = Math.atan2(mx, -my);
+      over = Math.hypot(p.x - cx, p.y - cy) < R * 1.3;
     } else aim = 0;
     if (over !== near) dial.classList.toggle('near', (near = over));
     const off = wrap(aim - angle);
