@@ -45,7 +45,19 @@ export interface Playlist {
   items: Entry[]; continuation?: string;
 }
 
-export async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+// A failure worth a second try: the server could not reach its backend, or the browser
+// could not reach the server. On this machine the VPN client re-plans its routes now and
+// then and drops every new connection for ten to thirty seconds (seen 2026-12-21).
+const TRANSIENT = /timed out|network error/i;
+const RETRY_AFTER = [1000, 2500, 4500, 8000]; // ms to wait before each further try: 16 s of waiting in all
+
+const pause = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((done, fail) => {
+    const t = setTimeout(done, ms);
+    signal?.addEventListener('abort', () => (clearTimeout(t), fail(signal.reason)), { once: true });
+  });
+
+async function getOnce<T>(url: string, signal?: AbortSignal): Promise<T> {
   const r = await fetch(url, { signal, headers: { Accept: 'application/json' } });
   let data: unknown = null;
   try {
@@ -55,6 +67,19 @@ export async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> 
   }
   if (!r.ok) throw new Error((data as { error?: string } | null)?.error || `The server answered with HTTP ${r.status}.`);
   return data as T;
+}
+
+/** Fetches JSON. A failure that looks like a short network outage is tried again a few times before it is reported. */
+export async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+  for (let n = 0; ; n++) {
+    try {
+      return await getOnce<T>(url, signal);
+    } catch (e) {
+      const transient = e instanceof TypeError || (e instanceof Error && TRANSIENT.test(e.message));
+      if (signal?.aborted || !transient || n >= RETRY_AFTER.length) throw e;
+      await pause(RETRY_AFTER[n], signal);
+    }
+  }
 }
 
 const qs = (o: Record<string, string | undefined>) => {
